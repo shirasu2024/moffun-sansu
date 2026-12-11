@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>モッフンからの挑戦！算数トレーニング</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Zen Maru Gothic for friendly 2nd-grade readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* モッフンふわふわ浮遊アニメーション */
+        @keyframes floatNormal {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1.5deg); }
+        }
+        @keyframes floatSerious {
+            0%, 100% { transform: translateY(0px) scale(1.02); }
+            50% { transform: translateY(-6px) scale(1.05); }
+        }
+        .moffun-float {
+            animation: floatNormal 3s ease-in-out infinite;
+        }
+        .moffun-serious {
+            animation: floatSerious 1.6s ease-in-out infinite;
+        }
+
+        /* 紙吹雪アニメーション（クリアお祝い画面用） */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            top: -10px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 50;
+            animation: confettiFall linear forwards;
+        }
+
+        /* 筆算レイアウトの等幅数字揃え */
+        .hissan-grid {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.15em;
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-sky-50 text-slate-800 h-[100dvh] overflow-hidden flex flex-col transition-colors duration-300 select-none">
+
+    <!-- メインコンテナ -->
+    <div id="app" class="w-full max-w-xl mx-auto flex-1 h-full flex flex-col p-2.5 sm:p-4 overflow-hidden">
+        
+        <!-- ==================== 1. ホーム画面 ==================== -->
+        <div id="screen-home" class="flex-1 h-full flex flex-col justify-between gap-2 overflow-hidden">
+            <!-- トップバー：親用設定ボタン（演出は選んだ単元で自動切替） -->
+            <header class="flex items-center justify-between gap-2 shrink-0">
+                <div class="flex-1"></div>
+                <button onclick="openSettings()" aria-label="おうちの人用せってい" class="p-2.5 rounded-2xl bg-white/90 border border-slate-200 shadow-sm hover:bg-slate-100 active:scale-95 transition text-slate-600 shrink-0">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- タイトル＆モッフン登場エリア -->
+            <main class="flex-1 flex flex-col items-center justify-center text-center min-h-0 overflow-hidden">
+                <div id="mode-badge" class="inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-sky-200/80 text-sky-900 mb-1 shrink-0">
+                    小学2年生 算数トレーニング
+                </div>
+                <h1 id="app-title" class="text-xl sm:text-3xl font-black tracking-tight text-sky-950 mb-1 shrink-0 leading-tight">
+                    モッフンからの挑戦！<span class="text-sky-600">さんすうバトル</span>
+                </h1>
+
+                <!-- モッフンSVG -->
+                <div id="home-moffun" class="w-28 h-28 sm:w-36 sm:h-36 my-0.5 moffun-float shrink-0"></div>
+
+                <!-- モッフンのセリフ吹き出し -->
+                <div id="home-speech" class="relative bg-white rounded-2xl p-3 sm:p-4 shadow-sm border-2 border-sky-200 max-w-md w-full mt-1 shrink-0">
+                    <p id="home-speech-text" class="text-xs sm:text-base font-bold text-slate-700 leading-snug">
+                        「やっほー！きょうも 20もん ぜんぶ クリアして、ごほうびを ゲットしよう！」
+                    </p>
+                </div>
+
+                <!-- 現在の出題設定サマリー -->
+                <div class="w-full max-w-md mt-2 bg-white/80 rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 text-left space-y-1.5 shrink-0">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-500">📚 えらばれている単元：</span>
+                        <span id="active-units-count" class="font-black text-sky-700">5単元</span>
+                    </div>
+                    <div id="active-units-pills" class="flex flex-wrap gap-1 max-h-14 overflow-y-auto"></div>
+                    <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                        <span class="font-bold text-slate-500">💦 にがてリスト（自動ゆうせん）：</span>
+                        <span id="nigate-count-badge" class="font-black text-amber-600">0もん</span>
+                    </div>
+                </div>
+            </main>
+
+            <!-- スタートボタン -->
+            <footer class="shrink-0 pt-1">
+                <button id="btn-start-quiz" onclick="startSession(false)" class="w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-2xl text-white bg-gradient-to-b from-sky-400 to-sky-600 shadow-lg shadow-sky-200 hover:brightness-105 active:scale-98 transition flex items-center justify-center gap-2">
+                    <span>🚀 ちょうせんスタート！</span>
+                </button>
+                <p class="text-center text-[11px] text-slate-500 mt-1 font-bold">
+                    ※ いろんな問題が ランダム（じゅんふどう）で 20もん でるよ！
+                </p>
+            </footer>
+        </div>
+
+        <!-- ==================== 2. クイズプレイ画面 ==================== -->
+        <div id="screen-quiz" class="hidden flex-1 h-full flex flex-col justify-between gap-2 overflow-hidden">
+            <!-- 上部ステータス＆タイマーバー -->
+            <header class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200 space-y-1.5 shrink-0">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <span id="quiz-round-badge" class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-black bg-sky-100 text-sky-800">
+                            だい 1 / 20 もん
+                        </span>
+                        <span id="quiz-type-badge" class="px-2 py-0.5 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-600">
+                            テンキー入力
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="timer-text" class="text-base sm:text-lg font-black tabular-nums text-sky-600">15びょう</span>
+                        <button onclick="confirmQuitQuiz()" class="text-xs font-bold text-slate-400 hover:text-slate-600 px-2 py-0.5 rounded-lg border border-slate-200">
+                            やめる
+                        </button>
+                    </div>
+                </div>
+                <!-- カウントダウンバー -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="timer-bar" class="h-full bg-sky-500 transition-all duration-100 ease-linear" style="width: 100%;"></div>
+                </div>
+            </header>
+
+            <!-- 問題表示カード -->
+            <main id="question-card" class="flex-1 min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-md border-2 border-sky-200 flex flex-col justify-between relative overflow-y-auto">
+                <!-- 単元名ラベル -->
+                <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-slate-400 mb-1 shrink-0">
+                    <span id="q-unit-label" class="truncate">単元名</span>
+                    <span id="q-nigate-tag" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-black shrink-0">🔥 にがてリベンジ</span>
+                </div>
+
+                <!-- 問題コンテンツエリア（タイプ別に動的描画） -->
+                <div id="q-content-area" class="flex-1 flex flex-col items-center justify-center my-1 min-h-0">
+                    <!-- JSで差し込み -->
+                </div>
+
+                <!-- 解説・判定フィードバックエリア（回答後に表示） -->
+                <div id="q-feedback-area" class="hidden mt-1.5 rounded-2xl p-2.5 sm:p-3 border-2 transition-all shrink-0">
+                    <div class="flex items-start gap-2.5">
+                        <div id="feedback-moffun" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0"></div>
+                        <div class="flex-1 min-w-0">
+                            <p id="feedback-title" class="text-sm sm:text-base font-black mb-0.5"></p>
+                            <div id="feedback-answer-box" class="text-sm sm:text-base font-bold text-slate-800 bg-white/80 rounded-xl px-2.5 py-1.5 mb-1 border border-slate-200"></div>
+                            <p id="feedback-hint" class="text-xs font-bold text-slate-600 leading-snug"></p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 下部操作エリア（テンキー または ノート自己採点ボタン） -->
+            <footer id="quiz-controls-area" class="shrink-0">
+                <!-- JSでタイプ・状態に応じて切り替え -->
+            </footer>
+        </div>
+
+        <!-- ==================== 3. リベンジ確認画面 ==================== -->
+        <div id="screen-revenge" class="hidden flex-1 h-full flex flex-col items-center justify-center text-center space-y-4 p-2 overflow-hidden">
+            <div class="w-32 h-32 sm:w-36 sm:h-36 moffun-serious shrink-0" id="revenge-moffun"></div>
+            <div class="bg-white rounded-3xl p-5 shadow-lg border-2 border-amber-300 max-w-md w-full space-y-2.5">
+                <span class="inline-block px-3.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-black text-xs sm:text-sm">
+                    あと もうひとふんばり！
+                </span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-800">
+                    リベンジにちょうせんする？
+                </h2>
+                <p id="revenge-message" class="text-sm sm:text-base font-bold text-slate-600 leading-relaxed">
+                    おしい！まちがえた問題が <span class="text-rose-600 font-black text-xl">3</span> もん あるよ。<br>
+                    きょうのうちに ぜんぶ せいかいして 完全クリアしよう！
+                </p>
+            </div>
+            <button onclick="startSession(true)" class="w-full max-w-md py-4 rounded-2xl font-black text-lg sm:text-xl text-white bg-gradient-to-b from-amber-400 to-orange-500 shadow-lg shadow-orange-200 hover:brightness-105 active:scale-98 transition shrink-0">
+                🔥 リベンジスタート！
+            </button>
+        </div>
+
+        <!-- ==================== 4. 完全クリア＆報酬お祝い画面 ==================== -->
+        <div id="screen-clear" class="hidden flex-1 h-full flex flex-col items-center justify-center text-center space-y-3 p-2 overflow-hidden">
+            <div class="w-32 h-32 sm:w-40 sm:h-40 moffun-float shrink-0" id="clear-moffun"></div>
+            <div class="bg-white rounded-3xl p-5 shadow-xl border-4 border-yellow-300 max-w-md w-full space-y-3 relative overflow-hidden">
+                <div class="inline-block px-3.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 font-black text-xs sm:text-sm">
+                    🎉 ぜんもん 完全クリア！ 🎉
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-800 leading-tight">
+                    すごいぞ！全問せいかい 達成！
+                </h2>
+                
+                <!-- メディアポイント獲得バッジ -->
+                <div class="bg-gradient-to-r from-amber-50 via-yellow-100 to-amber-50 border-2 border-yellow-400 rounded-2xl p-3.5 shadow-inner">
+                    <p class="text-xs font-black text-amber-700 mb-0.5">ごほうび ゲット！</p>
+                    <p class="text-lg sm:text-2xl font-black text-amber-900">
+                        ⭐ クリア おめでとう！
+                    </p>
+                    <p class="text-xs sm:text-sm font-bold text-amber-800 mt-0.5">
+                        （YouTube・ゲーム 10ぷんぶん）
+                    </p>
+                </div>
+
+                <p class="text-xs sm:text-sm font-bold text-slate-600">
+                    おうちの人に この画面を みせてね！
+                </p>
+            </div>
+
+            <button onclick="goHome()" class="w-full max-w-md py-3.5 rounded-2xl font-black text-base sm:text-lg text-white bg-gradient-to-b from-sky-400 to-sky-600 shadow-md hover:brightness-105 active:scale-98 transition shrink-0">
+                🏠 トップにもどる
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ==================== 5. 親用管理モーダル（⚙️） ==================== -->
+    <div id="modal-settings" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- モーダルヘッダー -->
+            <div class="p-4 sm:p-5 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+                    <span>⚙️</span> おうちの人用・単元管理
+                </h3>
+                <button onclick="closeSettings()" class="p-2 rounded-xl bg-white text-slate-500 hover:text-slate-800 font-bold border border-slate-200">
+                    ✕ とじる
+                </button>
+            </div>
+
+            <!-- モーダル中身（スクロール可能） -->
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-6 flex-1 text-sm">
+                
+                <!-- 1. 登録済み単元リスト -->
+                <section class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-black text-slate-700 text-base">📚 出題する単元の選択・削除</h4>
+                        <span class="text-xs text-slate-500">「対策」ONで直前モード優先</span>
+                    </div>
+                    <div id="settings-unit-list" class="space-y-2">
+                        <!-- JSで動的描画 -->
+                    </div>
+                </section>
+
+                <!-- 2. 新しい単元を追加（AI変換JSON貼り付け） -->
+                <section class="space-y-2.5 pt-4 border-t border-slate-200">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h4 class="font-black text-slate-700 text-base">➕ 新しいプリント・ドリルを追加</h4>
+                        <button onclick="copyAIPrompt()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs hover:bg-indigo-100 transition">
+                            📋 AI画像変換用プロンプトをコピー
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        ドリルや対策プリントの写真をGeminiに送り、出力されたJSONコードを下に貼り付けてください。
+                    </p>
+                    <input id="input-unit-title" type="text" placeholder="単元名（空欄ならJSON内の名前を自動使用）" class="w-full p-3 rounded-xl border border-slate-300 font-bold text-slate-800 focus:outline-none focus:border-sky-500">
+                    <textarea id="input-unit-json" rows="4" placeholder='ここにAIが出力したJSON（ { "title": "...", "questions": [...] } ）を貼り付け' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs text-slate-700 focus:outline-none focus:border-sky-500"></textarea>
+                    <div class="flex items-center gap-2">
+                        <label class="flex items-center gap-2 text-xs font-bold text-rose-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 cursor-pointer">
+                            <input id="input-unit-testprep" type="checkbox" checked class="w-4 h-4 accent-rose-600">
+                            テスト直前対策プリントとして登録
+                        </label>
+                        <button onclick="addUnitFromJSON()" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 text-white font-black hover:bg-sky-700 transition">
+                            単元を追加する
+                        </button>
+                    </div>
+                    <p id="json-feedback-msg" class="text-xs font-bold hidden"></p>
+                </section>
+
+                <!-- 3. にがてリスト＆データ初期化 -->
+                <section class="space-y-2.5 pt-4 border-t border-slate-200">
+                    <h4 class="font-black text-slate-700 text-base">🛠️ 学習データのメンテナンス</h4>
+                    <div class="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-200">
+                        <div>
+                            <p class="font-bold text-amber-900">にがてリスト（2回以上まちがえた問題）</p>
+                            <p id="settings-nigate-info" class="text-xs text-amber-700">現在 0 問が登録されています</p>
+                        </div>
+                        <button onclick="clearNigateList()" class="px-3 py-2 rounded-xl bg-white border border-amber-300 text-amber-800 font-bold text-xs hover:bg-amber-100">
+                            リセット
+                        </button>
+                    </div>
+                    <div class="pt-2 text-right">
+                        <button onclick="resetAllDataToDefault()" class="text-xs text-slate-400 underline hover:text-rose-600">
+                            初期データに戻す（追加した単元もリセット）
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- カスタム通知トースト（alert()の代わり） -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-center max-w-xs"></div>
+
+    <!-- 確認ダイアログモーダル（confirm()の代わり） -->
+    <div id="modal-confirm" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 text-center">
+            <p id="confirm-text" class="text-base sm:text-lg font-black text-slate-800"></p>
+            <div class="flex gap-3">
+                <button id="confirm-btn-cancel" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold">やめる</button>
+                <button id="confirm-btn-ok" class="flex-1 py-3 rounded-2xl bg-rose-500 text-white font-black">OK</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. モッフン描画用SVG関数（マスター指示書より完全引き継ぎ）
+ * ============================================================================
+ */
+function getMoffunSVG(isSerious = false, expression = 'normal') {
+    const aura = isSerious 
+        ? `<circle cx="100" cy="105" r="88" fill="#fee2e2" opacity="0.7"/>
+           <path d="M30,140 Q15,90 45,50 Q65,20 100,25 Q135,20 155,50 Q185,90 170,140 Z" fill="#fca5a5" opacity="0.4"/>`
+        : `<circle cx="100" cy="105" r="82" fill="#e0f2fe" opacity="0.6"/>`;
+
+    const hachimaki = isSerious
+        ? `<path d="M48,72 Q100,82 152,72 L155,84 Q100,94 45,84 Z" fill="#ef4444"/>
+           <path d="M148,78 L175,65 L170,80 L182,88 L150,84 Z" fill="#dc2626"/>
+           <circle cx="100" cy="80" r="9" fill="#ffffff"/>
+           <text x="100" y="84" font-size="11" font-weight="bold" fill="#ef4444" text-anchor="middle">勝</text>`
+        : '';
+
+    let eyesAndMouth = '';
+    if (expression === 'happy') {
+        eyesAndMouth = `
+            <path d="M72,102 Q80,92 88,102" stroke="#334155" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M112,102 Q120,92 128,102" stroke="#334155" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="66" cy="112" rx="8" ry="5" fill="#fda4af" opacity="0.7"/>
+            <ellipse cx="134" cy="112" rx="8" ry="5" fill="#fda4af" opacity="0.7"/>
+            <path d="M90,115 Q100,130 110,115 Z" fill="#fb7185"/>
+        `;
+    } else if (isSerious) {
+        eyesAndMouth = `
+            <circle cx="80" cy="102" r="6" fill="#1e293b"/>
+            <circle cx="120" cy="102" r="6" fill="#1e293b"/>
+            <path d="M70,92 L88,97" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M130,92 L112,97" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="66" cy="112" rx="7" ry="4" fill="#fca5a5" opacity="0.8"/>
+            <ellipse cx="134" cy="112" rx="7" ry="4" fill="#fca5a5" opacity="0.8"/>
+            <path d="M92,118 Q100,112 108,118" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        `;
+    } else {
+        eyesAndMouth = `
+            <circle cx="80" cy="102" r="6" fill="#334155"/>
+            <circle cx="82" cy="100" r="2" fill="#ffffff"/>
+            <circle cx="120" cy="102" r="6" fill="#334155"/>
+            <circle cx="122" cy="100" r="2" fill="#ffffff"/>
+            <ellipse cx="66" cy="112" rx="8" ry="5" fill="#fbcfe8" opacity="0.8"/>
+            <ellipse cx="134" cy="112" rx="8" ry="5" fill="#fbcfe8" opacity="0.8"/>
+            <path d="M92,114 Q96,120 100,114 Q104,120 108,114" stroke="#334155" stroke-width="3" fill="none" stroke-linecap="round"/>
+        `;
+    }
+
+    return `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+            ${aura}
+            <path d="M55,145 C35,145 28,122 40,105 C30,85 45,62 68,62 C78,42 122,42 132,62 C155,62 170,85 160,105 C172,122 165,145 145,145 C135,162 65,162 55,145 Z" 
+                  fill="#ffffff" stroke="${isSerious ? '#ef4444' : '#7dd3fc'}" stroke-width="4"/>
+            <ellipse cx="42" cy="122" rx="10" ry="7" fill="#ffffff" stroke="${isSerious ? '#ef4444' : '#7dd3fc'}" stroke-width="3" transform="rotate(-20 42 122)"/>
+            <ellipse cx="158" cy="122" rx="10" ry="7" fill="#ffffff" stroke="${isSerious ? '#ef4444' : '#7dd3fc'}" stroke-width="3" transform="rotate(20 158 122)"/>
+            ${hachimaki}
+            ${eyesAndMouth}
+        </svg>
+    `;
+}
+
+/**
+ * ============================================================================
+ * 2. 初期教材データ（公開版：オリジナル問題）
+ * ============================================================================
+ */
+const DEFAULT_UNITS = [
+    {
+        "id": "unit_pub_kake",
+        "title": "【かけ算(2)(3)・分数】8・9・1のだん、ばい、分数",
+        "isTestPrep": false,
+        "enabled": true,
+        "questions": [
+            {
+                "id": "pa_k1",
+                "type": "calc",
+                "prompt": "8のだんの 九九を こたえよう！",
+                "mainText": "八二（はちに） ＝ ？",
+                "answer": "16",
+                "hint": "8 × 2 ＝ 16！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k2",
+                "type": "calc",
+                "prompt": "8のだんの 九九を こたえよう！",
+                "mainText": "八四（はちし） ＝ ？",
+                "answer": "32",
+                "hint": "8 × 4 ＝ 32！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k3",
+                "type": "calc",
+                "prompt": "8のだんの 九九を こたえよう！",
+                "mainText": "八八（はっぱ） ＝ ？",
+                "answer": "64",
+                "hint": "8 × 8 ＝ 64！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k4",
+                "type": "calc",
+                "prompt": "8のだんの 九九を こたえよう！",
+                "mainText": "八九（はっく） ＝ ？",
+                "answer": "72",
+                "hint": "8 × 9 ＝ 72！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k5",
+                "type": "calc",
+                "prompt": "9のだんの 九九を こたえよう！",
+                "mainText": "九三（くさん） ＝ ？",
+                "answer": "27",
+                "hint": "9 × 3 ＝ 27！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k6",
+                "type": "calc",
+                "prompt": "9のだんの 九九を こたえよう！",
+                "mainText": "九七（くしち） ＝ ？",
+                "answer": "63",
+                "hint": "9 × 7 ＝ 63！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k7",
+                "type": "calc",
+                "prompt": "9のだんの 九九を こたえよう！",
+                "mainText": "九九（くく） ＝ ？",
+                "answer": "81",
+                "hint": "9 × 9 ＝ 81！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k8",
+                "type": "calc",
+                "prompt": "9のだんの 九九を こたえよう！",
+                "mainText": "九五（くご） ＝ ？",
+                "answer": "45",
+                "hint": "9 × 5 ＝ 45！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k9",
+                "type": "calc",
+                "prompt": "1のだんの 九九を こたえよう！",
+                "mainText": "一七が（いんしちが） ＝ ？",
+                "answer": "7",
+                "hint": "1 × 7 ＝ 7！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_k10",
+                "type": "calc",
+                "prompt": "1のだんの 九九を こたえよう！",
+                "mainText": "一四が（いんしが） ＝ ？",
+                "answer": "4",
+                "hint": "1 × 4 ＝ 4！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_w1",
+                "type": "word",
+                "prompt": "「ドーナツ 8こずつ 5さら分」を かけ算の しきに あらわして、ぜんぶの 数を もとめましょう。",
+                "formula": "8 × 5 ＝ 40",
+                "answerText": "40こ",
+                "hint": "8こ × 5さら ＝ 40こ（はちご 40）！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_w2",
+                "type": "word",
+                "prompt": "「9cmの 6つ分」を かけ算の しきに あらわして、ぜんぶの 長さを もとめましょう。",
+                "formula": "9 × 6 ＝ 54",
+                "answerText": "54cm",
+                "hint": "9cm × 6 ＝ 54cm（くろく 54）！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_w3",
+                "type": "word",
+                "prompt": "ふくろに みかんが 7こずつ 入っています。\n3ふくろでは、みかんは 何こに なりますか。",
+                "formula": "7 × 3 ＝ 21",
+                "answerText": "21こ",
+                "hint": "7こずつ 3ふくろ分だから かけ算（7 × 3 ＝ 21）！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_w4",
+                "type": "word",
+                "prompt": "バスに 12人 のっています。\n5人 おりると、何人 のこりますか。",
+                "formula": "12 － 5 ＝ 7",
+                "answerText": "7人",
+                "hint": "「おりると、のこりは」だから ひき算だよ！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_w5",
+                "type": "word",
+                "prompt": "あかい 花が 9本、しろい 花が 8本 あります。\nぜんぶで 何本 ありますか。",
+                "formula": "9 ＋ 8 ＝ 17",
+                "answerText": "17本",
+                "hint": "9本と 8本を 合わせるから たし算！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_w6",
+                "type": "word",
+                "prompt": "1日に 8ページずつ 本を 読むと、\n5日間では 何ページ 読むことに なりますか。",
+                "formula": "8 × 5 ＝ 40",
+                "answerText": "40ページ",
+                "hint": "8ページ × 5日 ＝ 40ページ！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_w7",
+                "type": "word",
+                "prompt": "6Lの 水が 入った バケツが 4こ あります。\n水は ぜんぶで 何L ありますか。",
+                "formula": "6 × 4 ＝ 24",
+                "answerText": "24L",
+                "hint": "6L × 4こ ＝ 24L（ろくし 24）！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_w8",
+                "type": "word",
+                "prompt": "6人に シールを 1人 9まいずつ くばります。\nシールは ぜんぶで 何まい いりますか。",
+                "formula": "9 × 6 ＝ 54",
+                "answerText": "54まい",
+                "hint": "「1人分(9まい) × 人数(6人)」で 9 × 6 ＝ 54！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_s1",
+                "type": "calc",
+                "prompt": "□に あてはまる 数を いれよう！",
+                "mainText": "6×4 ＋ 6 ＝ □ × 5",
+                "answer": "6",
+                "hint": "6が 4つ分に もう1つ 6を たすから、6が 5つ分（6 × 5）！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_s2",
+                "type": "calc",
+                "prompt": "□に あてはまる 数を いれよう！",
+                "mainText": "8×5 ＝ 8×4 ＋ □",
+                "answer": "8",
+                "hint": "8のだんは かける数が 1ふえると 答えが 8 ふえるよ！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_s3",
+                "type": "calc",
+                "prompt": "□に あてはまる 数を いれよう！",
+                "mainText": "2 × 7 ＝ □ × 2",
+                "answer": "7",
+                "hint": "かける数と かけられる数を いれかえても 答えは 同じ！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_s4",
+                "type": "calc",
+                "prompt": "□に あてはまる 数を いれよう！",
+                "mainText": "□ × 8 ＝ 8 × 4",
+                "answer": "4",
+                "hint": "いれかえて 同じに なるのは 4！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_s5",
+                "type": "calc",
+                "prompt": "□に あてはまる 数を いれよう！",
+                "mainText": "9 × 2 ＝ □ × 9",
+                "answer": "2",
+                "hint": "9×2＝18、2×9＝18 で 同じだね！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_f1",
+                "type": "word",
+                "prompt": "答えが「12」に なる 九九を、ぜんぶ ノートに 書きましょう。（4つあります）",
+                "formula": "2×6、6×2、3×4、4×3",
+                "answerText": "2×6、6×2、3×4、4×3 の 4つ",
+                "hint": "にろく12、ろくに12、さんし12、しさん12 の 4つ見つけられたかな？",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_f2",
+                "type": "word",
+                "prompt": "答えが「49」に なる 九九を、ぜんぶ ノートに 書きましょう。",
+                "formula": "7 × 7",
+                "answerText": "7×7 の 1つだけ",
+                "hint": "しちしち 49 の 1つだけだよ！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_e1",
+                "type": "calc",
+                "prompt": "5のだんの きまりを つかおう！",
+                "mainText": "5×9＝45 だから、\n5×10 ＝ ？",
+                "answer": "50",
+                "hint": "5のだんは 5ずつ ふえるから、45 ＋ 5 ＝ 50！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_e2",
+                "type": "calc",
+                "prompt": "5のだんの きまりを つかおう！",
+                "mainText": "5×10＝50 だから、\n5×11 ＝ ？",
+                "answer": "55",
+                "hint": "50 に さらに 5を たして 55！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_e3",
+                "type": "calc",
+                "prompt": "12×4 の 答えを もとめよう！",
+                "mainText": "10×4＝40、2×4＝8\nあわせて 12×4 ＝ ？",
+                "answer": "48",
+                "hint": "12を 10と 2に 分けて、40 ＋ 8 ＝ 48！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_d1",
+                "type": "word",
+                "diagram": "l_shape",
+                "prompt": "□は、ぜんぶで 何こ ありますか。\nノートに くふうした しきと こたえを 書こう！",
+                "formula": "例：3×3＋3×6＝27 や 6×6－3×3＝27",
+                "answerText": "27こ",
+                "hint": "2つに 分けて たすか、ぜんぶあると 考えて ひくと 計算できるよ！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_d2",
+                "type": "word",
+                "diagram": "ohajiki",
+                "prompt": "おはじきは、ぜんぶで 何こ ありますか。\nノートに くふうした しきと こたえを 書こう！",
+                "formula": "例：6×5－4＝26 や 5×5＋1＝26",
+                "answerText": "26こ",
+                "hint": "まとまりを つくって かけ算をつかおう！答えは 26こ。",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_d3",
+                "type": "word",
+                "diagram": "triangles",
+                "prompt": "△は、ぜんぶで 何こ ありますか。\nノートに くふうした しきと こたえを 書こう！",
+                "formula": "例：4×4＝16（上の2こを うごかして 4×4にする）",
+                "answerText": "16こ",
+                "hint": "上の 2こを 左に うごかすと、4×4 の きれいな形に なるよ！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_d4",
+                "type": "word",
+                "diagram": "dots",
+                "prompt": "●は、ぜんぶで 何こ ありますか。\nノートに くふうした しきと こたえを 書こう！",
+                "formula": "例：4×3＝12 や 2×6＝12",
+                "answerText": "12こ",
+                "hint": "上の2こと 下の2こを 合わせると 4この まとまりが 3つ（4×3＝12）！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_b1",
+                "type": "word",
+                "prompt": "アの ひもの 長さは 3cmです。\nこのひもの 4ばいの 長さは 何cmですか。",
+                "formula": "3 × 4 ＝ 12",
+                "answerText": "12cm",
+                "hint": "3cmの 4ばい（4つ分）だから 3 × 4 ＝ 12cm！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_b2",
+                "type": "word",
+                "prompt": "イの ひもの 長さは 6cmです。\nこのひもの 2ばいの 長さは 何cmですか。",
+                "formula": "6 × 2 ＝ 12",
+                "answerText": "12cm",
+                "hint": "6cmの 2ばい（2つ分）だから 6 × 2 ＝ 12cm！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_b3",
+                "type": "calc",
+                "prompt": "1目もり 1cm の テープを みて こたえよう！",
+                "mainText": "カの リボンの 5ばいの 長さは 何cm？",
+                "answer": "10",
+                "hint": "カは 2cm だから、2cm × 5 ＝ 10cm！",
+                "timeLimit": 20,
+                "diagram": "ribbons"
+            },
+            {
+                "id": "pa_r1",
+                "type": "word",
+                "diagram": "frac_half",
+                "prompt": "色の ついた ところは、もとの 大きさの 何分の一ですか。\nノートに 分数で 書こう！",
+                "formula": "同じ 大きさに 2つに 分けた 1つ分",
+                "answerText": "1/2（二分の一）",
+                "hint": "2つに 分けた 1つ分だから「二分の一（1/2）」！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_r2",
+                "type": "word",
+                "diagram": "frac_quarter",
+                "prompt": "色の ついた ところは、もとの 大きさの 何分の一ですか。\nノートに 分数で 書こう！",
+                "formula": "同じ 大きさに 4つに 分けた 1つ分",
+                "answerText": "1/4（四分の一）",
+                "hint": "4つに 分けた 1つ分だから「四分の一（1/4）」！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_r3",
+                "type": "word",
+                "diagram": "frac_eighth",
+                "prompt": "色の ついた ところは、もとの 大きさの 何分の一ですか。\nノートに 分数で 書こう！",
+                "formula": "同じ 大きさに 8つに 分けた 1つ分",
+                "answerText": "1/8（八分の一）",
+                "hint": "8つに 分けた 1つ分だから「八分の一（1/8）」！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pa_r4",
+                "type": "calc",
+                "prompt": "つぎの テープを 見て こたえよう！",
+                "mainText": "イの 長さは、アの 長さの 何ばいですか？",
+                "answer": "3",
+                "hint": "イは アの 3つ分 だから 3ばい！",
+                "timeLimit": 20,
+                "diagram": "tape_3x"
+            },
+            {
+                "id": "pa_q1",
+                "type": "calc",
+                "prompt": "分数の もんだい！",
+                "mainText": "シールが 20まい はってある 紙を\n1/4（四分の一）の 大きさに 切りました。\n1まい分に シールは 何まい ある？",
+                "answer": "5",
+                "hint": "20まいを 4つに 同じ数ずつ 分けるから 5まい（5 × 4 ＝ 20）！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_q2",
+                "type": "calc",
+                "prompt": "分数の もんだい！",
+                "mainText": "20まいの シールを 1/4 に 分けました。\nもとの シールの 数は、1/4 のときの 何ばい？",
+                "answer": "4",
+                "hint": "1/4 に 分けた 4つ分が もとの 大きさだから「4ばい」！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_q3",
+                "type": "calc",
+                "prompt": "分数の もんだい！",
+                "mainText": "はこには ケーキが 14こ あります。\n1/2（二分の一）の 大きさに 分けると 何こ？",
+                "answer": "7",
+                "hint": "14こを 半分（2つ）に 分けるから 7こ！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pa_q4",
+                "type": "calc",
+                "prompt": "分数の もんだい！",
+                "mainText": "べつの はこには あめが 20こ あります。\n1/2（二分の一）の 大きさに 分けると 何こ？",
+                "answer": "10",
+                "hint": "20こを 半分（2つ）に 分けるから 10こ！",
+                "timeLimit": 15
+            }
+        ]
+    },
+    {
+        "id": "unit_pub_test",
+        "title": "【テスト】かけ算・文章題・筆算",
+        "isTestPrep": true,
+        "enabled": false,
+        "questions": [
+            {
+                "id": "pt_k1",
+                "type": "calc",
+                "prompt": "九九の こたえを いれよう！",
+                "mainText": "六七（ろくしち） ＝ ？",
+                "answer": "42",
+                "hint": "6 × 7 ＝ 42 だね！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_k2",
+                "type": "calc",
+                "prompt": "九九の こたえを いれよう！",
+                "mainText": "八四（はちし） ＝ ？",
+                "answer": "32",
+                "hint": "8 × 4 ＝ 32 だね！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_k3",
+                "type": "calc",
+                "prompt": "九九の こたえを いれよう！",
+                "mainText": "七四（しちし） ＝ ？",
+                "answer": "28",
+                "hint": "7 × 4 ＝ 28 だね！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_k4",
+                "type": "calc",
+                "prompt": "九九の こたえを いれよう！",
+                "mainText": "九六（くろく） ＝ ？",
+                "answer": "54",
+                "hint": "9 × 6 ＝ 54 だね！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_k5",
+                "type": "calc",
+                "prompt": "かけ算の こたえを もとめよう！",
+                "mainText": "7 × 6 ＝ ？",
+                "answer": "42",
+                "hint": "7 × 6 ＝ 42！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_k6",
+                "type": "calc",
+                "prompt": "かけ算の こたえを もとめよう！",
+                "mainText": "8 × 9 ＝ ？",
+                "answer": "72",
+                "hint": "8 × 9 ＝ 72！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_k7",
+                "type": "calc",
+                "prompt": "かけ算の こたえを もとめよう！",
+                "mainText": "4 × 8 ＝ ？",
+                "answer": "32",
+                "hint": "4 × 8 ＝ 32！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_m1",
+                "type": "calc",
+                "prompt": "□に あてはまる 数を いれよう！",
+                "mainText": "3×5 と 2×5 を 合わせると\n□ × 5 に なります",
+                "answer": "5",
+                "hint": "5が 3つ分と 2つ分を 合わせるから、3＋2＝5つ分！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_m2",
+                "type": "calc",
+                "prompt": "□に あてはまる 数を いれよう！",
+                "mainText": "4×6 と 3×□ を 合わせると\n7×6 に なります",
+                "answer": "6",
+                "hint": "6の まとまりだから、□には 6 が はいるよ！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pt_w1",
+                "type": "word",
+                "prompt": "1はこに クッキーが 4こずつ 入っています。\n6はこでは、クッキーは 何こに なりますか。",
+                "formula": "4 × 6 ＝ 24",
+                "answerText": "24こ",
+                "hint": "「1つ分の数(4こ) × いくつ分(6はこ)」の じゅんばんで 式を かこう！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pt_w2",
+                "type": "word",
+                "prompt": "長さが 3cmの ぼうが あります。\nこのぼうを 7本 つなぐと、ぜんぶで 何cmに なりますか。",
+                "formula": "3 × 7 ＝ 21",
+                "answerText": "21cm",
+                "hint": "3cmが 7本分だから 3 × 7 ＝ 21。たんい(cm)も わすれずに！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pt_w3",
+                "type": "word",
+                "prompt": "色紙を 1人に 6まいずつ 5人に くばります。\n色紙は、ぜんぶで 何まい いりますか。",
+                "formula": "6 × 5 ＝ 30",
+                "answerText": "30まい",
+                "hint": "1人分(6まい) × 人数(5人) ＝ 30。こたえに「まい」をつけよう！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pt_w4",
+                "type": "word",
+                "prompt": "「8本の 4つ分」を かけ算の しきに 書いて、ぜんぶの 数を もとめましょう。",
+                "formula": "8 × 4 ＝ 32",
+                "answerText": "32本",
+                "hint": "はちし 32！たんいは「本」だよ。",
+                "timeLimit": 50
+            },
+            {
+                "id": "pt_w5",
+                "type": "word",
+                "prompt": "「6まいの 9たば分」を かけ算の しきに 書いて、ぜんぶの 数を もとめましょう。",
+                "formula": "6 × 9 ＝ 54",
+                "answerText": "54まい",
+                "hint": "ろっく 54！たんいは「まい」だよ。",
+                "timeLimit": 50
+            },
+            {
+                "id": "pt_h1",
+                "type": "hissan",
+                "top": "41",
+                "op": "+",
+                "bottom": "39",
+                "answer": "80",
+                "hint": "一のくらいから じゅんに 計算しよう。くり上がりに 気をつけて → 80",
+                "timeLimit": 40
+            },
+            {
+                "id": "pt_h2",
+                "type": "hissan",
+                "top": "58",
+                "op": "+",
+                "bottom": "67",
+                "answer": "125",
+                "hint": "一のくらいから じゅんに 計算しよう。くり上がりに 気をつけて → 125",
+                "timeLimit": 40
+            },
+            {
+                "id": "pt_h3",
+                "type": "hissan",
+                "top": "80",
+                "op": "-",
+                "bottom": "35",
+                "answer": "45",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 45",
+                "timeLimit": 40
+            },
+            {
+                "id": "pt_h4",
+                "type": "hissan",
+                "top": "105",
+                "op": "-",
+                "bottom": "27",
+                "answer": "78",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 78",
+                "timeLimit": 40
+            },
+            {
+                "id": "pt_h5",
+                "type": "hissan",
+                "top": "55",
+                "op": "+",
+                "bottom": "48",
+                "answer": "103",
+                "hint": "一のくらいから じゅんに 計算しよう。くり上がりに 気をつけて → 103",
+                "timeLimit": 40
+            },
+            {
+                "id": "pt_h6",
+                "type": "hissan",
+                "top": "134",
+                "op": "-",
+                "bottom": "76",
+                "answer": "58",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 58",
+                "timeLimit": 40
+            }
+        ]
+    },
+    {
+        "id": "unit_pub_hiki",
+        "title": "【ひき算の筆算】2けたの ひき算",
+        "isTestPrep": false,
+        "enabled": true,
+        "questions": [
+            {
+                "id": "ph_1",
+                "type": "hissan",
+                "top": "70",
+                "op": "-",
+                "bottom": "38",
+                "answer": "32",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 32",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_2",
+                "type": "hissan",
+                "top": "50",
+                "op": "-",
+                "bottom": "17",
+                "answer": "33",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 33",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_3",
+                "type": "hissan",
+                "top": "90",
+                "op": "-",
+                "bottom": "54",
+                "answer": "36",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 36",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_4",
+                "type": "hissan",
+                "top": "61",
+                "op": "-",
+                "bottom": "57",
+                "answer": "4",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 4",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_5",
+                "type": "hissan",
+                "top": "83",
+                "op": "-",
+                "bottom": "79",
+                "answer": "4",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 4",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_6",
+                "type": "hissan",
+                "top": "42",
+                "op": "-",
+                "bottom": "35",
+                "answer": "7",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 7",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_7",
+                "type": "hissan",
+                "top": "25",
+                "op": "-",
+                "bottom": "18",
+                "answer": "7",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 7",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_8",
+                "type": "hissan",
+                "top": "80",
+                "op": "-",
+                "bottom": "73",
+                "answer": "7",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 7",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_9",
+                "type": "hissan",
+                "top": "41",
+                "op": "-",
+                "bottom": "6",
+                "answer": "35",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 35",
+                "timeLimit": 40
+            },
+            {
+                "id": "ph_10",
+                "type": "hissan",
+                "top": "73",
+                "op": "-",
+                "bottom": "9",
+                "answer": "64",
+                "hint": "一のくらいが たりないときは、となりのくらいから 1くり下げよう → 64",
+                "timeLimit": 40
+            }
+        ]
+    },
+    {
+        "id": "unit_pub_bun",
+        "title": "【文章題】たし算と ひき算",
+        "isTestPrep": false,
+        "enabled": true,
+        "questions": [
+            {
+                "id": "pb_1",
+                "type": "word",
+                "prompt": "ゆみさんは カードを 19まい、弟は 7まい もっています。\n合わせて 何まいですか。",
+                "formula": "19 ＋ 7 ＝ 26",
+                "answerText": "26まい",
+                "hint": "「合わせて」と あるから たし算！",
+                "timeLimit": 50
+            },
+            {
+                "id": "pb_2",
+                "type": "word",
+                "prompt": "シールが 62まい あります。\n28まい つかうと、のこりは 何まいですか。",
+                "formula": "62 － 28 ＝ 34",
+                "answerText": "34まい",
+                "hint": "「のこりは」と あるから ひき算！くり下がりに 気をつけよう。",
+                "timeLimit": 50
+            },
+            {
+                "id": "pb_3",
+                "type": "word",
+                "prompt": "ひろばに 子どもが 35人 います。\n15人 くると、ぜんぶで 何人に なりますか。",
+                "formula": "35 ＋ 15 ＝ 50",
+                "answerText": "50人",
+                "hint": "人が 増えるから たし算！35＋15＝50。",
+                "timeLimit": 50
+            },
+            {
+                "id": "pb_4",
+                "type": "word",
+                "prompt": "ゆうとさんは、けんだまを 40回 できました。\nちさとさんは、ゆうとさんより 7回 少なく できました。\nちさとさんは 何回 できましたか。",
+                "formula": "40 － 7 ＝ 33",
+                "answerText": "33回",
+                "hint": "「7回 少なく」だから ひき算だよ！40－7＝33。",
+                "timeLimit": 50
+            }
+        ]
+    },
+    {
+        "id": "unit_pub_hundred",
+        "title": "【100より 大きい 数】",
+        "isTestPrep": false,
+        "enabled": true,
+        "questions": [
+            {
+                "id": "pc_1",
+                "type": "calc",
+                "prompt": "つぎの 数を 数字で かこう！",
+                "mainText": "八百五十二",
+                "answer": "852",
+                "hint": "800 と 50 と 2 を 合わせて 852！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pc_2",
+                "type": "calc",
+                "prompt": "つぎの 数を 数字で かこう！",
+                "mainText": "百七（ひゃくなな）",
+                "answer": "107",
+                "hint": "十のくらいが ないときは 0 を かくよ！107！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pc_3",
+                "type": "calc",
+                "prompt": "合わせた 数を 数字で かこう！",
+                "mainText": "300 と 20 と 6",
+                "answer": "326",
+                "hint": "百のくらいが3、十のくらいが2、一のくらいが6 → 326",
+                "timeLimit": 15
+            },
+            {
+                "id": "pc_4",
+                "type": "calc",
+                "prompt": "合わせた 数を 数字で かこう！",
+                "mainText": "100を 4こ、10を 8こ、1を 3こ",
+                "answer": "483",
+                "hint": "400 ＋ 80 ＋ 3 ＝ 483！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pc_5",
+                "type": "calc",
+                "prompt": "合わせた 数を 数字で かこう！",
+                "mainText": "100を 7こ と 1を 5こ",
+                "answer": "705",
+                "hint": "10の束が 0こ だから、十のくらいは 0！705！",
+                "timeLimit": 15
+            },
+            {
+                "id": "pc_6",
+                "type": "calc",
+                "prompt": "数字で かこう！",
+                "mainText": "100を 3こ あつめた 数",
+                "answer": "300",
+                "hint": "100が 3こで 300（三百）！",
+                "timeLimit": 15
+            }
+        ]
+    }
+];
+
+/**
+ * ============================================================================
+ * 3. アプリ状態管理（localStorage）
+ * ============================================================================
+ */
+const STORAGE_KEY = 'moffun_sansu_public_v1';
+
+let appState = {
+    isSeriousMode: false,
+    units: JSON.parse(JSON.stringify(DEFAULT_UNITS)),
+    mistakeCounts: {}, // { questionId: count } 累計2回以上で「にがてリスト」扱い
+};
+
+// セッション（1回のプレイ）中の動的状態
+let session = {
+    isRevengeRound: false,
+    queue: [],          // シャッフルされた出題リスト
+    currentIndex: 0,
+    revengeQueue: [],   // 今回のプレイで間違えた問題オブジェクトの配列
+    inputBuffer: "",    // テンキー入力中の文字列
+    timerId: null,
+    timeLeft: 0,
+    timeTotal: 10,
+    isPaused: false,
+    isAnswered: false
+};
+
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.units) && parsed.units.length > 0) {
+                appState = {
+                    isSeriousMode: !!parsed.isSeriousMode,
+                    units: parsed.units,
+                    mistakeCounts: parsed.mistakeCounts || {}
+                };
+                // 初期単元の自動同期：
+                //  ・端末にない初期単元は追加する
+                //  ・端末にある初期単元は、タイトルと問題をコード内の最新版で上書きする
+                //    （ON/OFFとテスト対策フラグは、端末側の設定を残す）
+                //  ・設定画面で自分で追加した単元（初期単元にないid）は、いじらない
+                DEFAULT_UNITS.forEach(defUnit => {
+                    const idx = appState.units.findIndex(u => u.id === defUnit.id);
+                    if (idx === -1) {
+                        appState.units.unshift(JSON.parse(JSON.stringify(defUnit)));
+                    } else {
+                        const cur = appState.units[idx];
+                        cur.title = defUnit.title;
+                        cur.questions = JSON.parse(JSON.stringify(defUnit.questions));
+                    }
+                });
+                saveState();
+            }
+        }
+    } catch (e) {
+        console.error("Failed to load state:", e);
+    }
+}
+
+function saveState() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+        console.error("Failed to save state:", e);
+    }
+}
+
+/**
+ * ============================================================================
+ * 4. ユーティリティ関数（シャッフル・トースト・確認ダイアログ）
+ * ============================================================================
+ */
+// Fisher-Yates 完全シャッフル
+function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function showToast(msg) {
+    const box = document.getElementById('toast-box');
+    box.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(box._timer);
+    box._timer = setTimeout(() => {
+        box.classList.add('hidden');
+    }, 2600);
+}
+
+function showConfirmDialog(text, onOk) {
+    const modal = document.getElementById('modal-confirm');
+    document.getElementById('confirm-text').textContent = text;
+    modal.classList.remove('hidden');
+
+    const cleanup = () => modal.classList.add('hidden');
+    document.getElementById('confirm-btn-cancel').onclick = cleanup;
+    document.getElementById('confirm-btn-ok').onclick = () => {
+        cleanup();
+        onOk();
+    };
+}
+
+function getNigateIds() {
+    return Object.keys(appState.mistakeCounts).filter(id => appState.mistakeCounts[id] >= 2);
+}
+
+/**
+ * ============================================================================
+ * 5. ホーム画面＆テーマ切り替え
+ * ============================================================================
+ */
+// 演出（赤く燃えるテスト直前仕様）は、出題範囲に「🔥対策」単元がONで含まれるときだけ自動で入る
+function updateSeriousMode() {
+    appState.isSeriousMode = appState.units.some(u => u.enabled && u.isTestPrep);
+}
+
+function renderHome() {
+    updateSeriousMode();
+    const isSerious = appState.isSeriousMode;
+    const body = document.body;
+    const badge = document.getElementById('mode-badge');
+    const title = document.getElementById('app-title');
+    const moffunBox = document.getElementById('home-moffun');
+    const speechBox = document.getElementById('home-speech');
+    const speechText = document.getElementById('home-speech-text');
+    const startBtn = document.getElementById('btn-start-quiz');
+
+    if (isSerious) {
+        body.className = "bg-rose-50 text-slate-800 h-[100dvh] overflow-hidden flex flex-col transition-colors duration-300 select-none";
+        
+        badge.className = "inline-block px-3 py-0.5 rounded-full text-xs font-black bg-rose-200 text-rose-900 mb-1 shrink-0";
+        badge.textContent = "🔥 テスト直前！本気モード 🔥";
+        title.innerHTML = `モッフンからの挑戦！<span class="text-rose-600">テスト直前SP</span>`;
+        
+        moffunBox.className = "w-28 h-28 sm:w-36 sm:h-36 my-0.5 moffun-serious shrink-0";
+        moffunBox.innerHTML = getMoffunSVG(true, 'normal');
+        
+        speechBox.className = "relative bg-white rounded-2xl p-3 sm:p-4 shadow-sm border-2 border-rose-300 max-w-md w-full mt-1 shrink-0";
+        speechText.textContent = "「テスト対策プリントと にがてな問題を ゆうせんして だすぞ！気合をいれて 全問クリアだ！」";
+        
+        startBtn.className = "w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-2xl text-white bg-gradient-to-b from-rose-500 to-red-600 shadow-lg shadow-rose-200 hover:brightness-105 active:scale-98 transition flex items-center justify-center gap-2";
+    } else {
+        body.className = "bg-sky-50 text-slate-800 h-[100dvh] overflow-hidden flex flex-col transition-colors duration-300 select-none";
+        
+        badge.className = "inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-sky-200/80 text-sky-900 mb-1 shrink-0";
+        badge.textContent = "小学2年生 算数トレーニング";
+        title.innerHTML = `モッフンからの挑戦！<span class="text-sky-600">さんすうバトル</span>`;
+        
+        moffunBox.className = "w-28 h-28 sm:w-36 sm:h-36 my-0.5 moffun-float shrink-0";
+        moffunBox.innerHTML = getMoffunSVG(false, 'normal');
+        
+        speechBox.className = "relative bg-white rounded-2xl p-3 sm:p-4 shadow-sm border-2 border-sky-200 max-w-md w-full mt-1 shrink-0";
+        speechText.textContent = "「やっほー！きょうも 20もん ぜんぶ クリアして、ごほうびを ゲットしよう！」";
+        
+        startBtn.className = "w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-2xl text-white bg-gradient-to-b from-sky-400 to-sky-600 shadow-lg shadow-sky-200 hover:brightness-105 active:scale-98 transition flex items-center justify-center gap-2";
+    }
+
+    // 有効な単元サマリー描画
+    const enabledUnits = appState.units.filter(u => u.enabled);
+    document.getElementById('active-units-count').textContent = `${enabledUnits.length}単元`;
+    
+    const pillsContainer = document.getElementById('active-units-pills');
+    pillsContainer.innerHTML = '';
+    if (enabledUnits.length === 0) {
+        pillsContainer.innerHTML = `<span class="text-xs text-rose-600 font-bold">※単元がえらばれていません。右上の⚙️からONにしてください</span>`;
+    } else {
+        enabledUnits.forEach(u => {
+            const span = document.createElement('span');
+            span.className = u.isTestPrep
+                ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200"
+                : "px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200";
+            span.textContent = u.title;
+            pillsContainer.appendChild(span);
+        });
+    }
+
+    // にがて数表示
+    const nigateCount = getNigateIds().length;
+    document.getElementById('nigate-count-badge').textContent = `${nigateCount}もん`;
+}
+
+function switchScreen(screenId) {
+    ['screen-home', 'screen-quiz', 'screen-revenge', 'screen-clear'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(screenId).classList.remove('hidden');
+}
+
+function goHome() {
+    stopQuestionTimer();
+    renderHome();
+    switchScreen('screen-home');
+}
+
+/**
+ * ============================================================================
+ * 6. 出題プール構築（完全シャッフル・順不同ロジック）
+ * ============================================================================
+ */
+function buildShuffledQuestionPool(maxCount = 20) {
+    updateSeriousMode();
+    const enabledUnits = appState.units.filter(u => u.enabled);
+    if (enabledUnits.length === 0) return [];
+
+    const nigateSet = new Set(getNigateIds());
+    let allQuestions = [];
+
+    enabledUnits.forEach(unit => {
+        unit.questions.forEach(q => {
+            allQuestions.push({
+                ...q,
+                unitTitle: unit.title,
+                isTestPrepUnit: !!unit.isTestPrep,
+                isNigate: nigateSet.has(q.id)
+            });
+        });
+    });
+
+    if (allQuestions.length <= maxCount) {
+        // 全問題数が20問以下ならそのまま完全シャッフル
+        return shuffleArray(allQuestions);
+    }
+
+    // 20問を超える場合：モードに応じて優先プールを作成し、最後に完全シャッフル
+    const isSerious = appState.isSeriousMode;
+    let selected = [];
+    const seenIds = new Set();
+
+    if (isSerious) {
+        // テスト直前モード：にがて問題 ＋ テスト対策単元を最優先で抽出
+        const priorityPool = shuffleArray(
+            allQuestions.filter(q => q.isNigate || q.isTestPrepUnit)
+        );
+        for (const q of priorityPool) {
+            if (!seenIds.has(q.id) && selected.length < maxCount) {
+                selected.push(q);
+                seenIds.add(q.id);
+            }
+        }
+    } else {
+        // ふだんモード：にがて問題から最大5問を優先混合
+        const nigatePool = shuffleArray(allQuestions.filter(q => q.isNigate)).slice(0, 5);
+        for (const q of nigatePool) {
+            if (!seenIds.has(q.id) && selected.length < maxCount) {
+                selected.push(q);
+                seenIds.add(q.id);
+            }
+        }
+    }
+
+    // 残りの枠を全有効単元からランダム補充
+    const remainingPool = shuffleArray(allQuestions.filter(q => !seenIds.has(q.id)));
+    for (const q of remainingPool) {
+        if (selected.length < maxCount) {
+            selected.push(q);
+            seenIds.add(q.id);
+        }
+    }
+
+    // 最終的に全20問を完全シャッフル（順不同）にして返す
+    return shuffleArray(selected);
+}
+
+/**
+ * ============================================================================
+ * 7. クイズ進行＆1問ごとタイマー制御
+ * ============================================================================
+ */
+function startSession(isRevenge = false) {
+    if (isRevenge) {
+        if (session.revengeQueue.length === 0) {
+            showClearScreen();
+            return;
+        }
+        session.isRevengeRound = true;
+        session.queue = shuffleArray(session.revengeQueue);
+        session.revengeQueue = [];
+    } else {
+        const pool = buildShuffledQuestionPool(20);
+        if (pool.length === 0) {
+            showToast("出題する単元がありません。⚙️から単元をONにしてね！");
+            return;
+        }
+        session.isRevengeRound = false;
+        session.queue = pool;
+        session.revengeQueue = [];
+    }
+
+    session.currentIndex = 0;
+    switchScreen('screen-quiz');
+    renderCurrentQuestion();
+}
+
+function startQuestionTimer(seconds) {
+    stopQuestionTimer();
+    session.timeTotal = seconds;
+    session.timeLeft = seconds;
+    session.isPaused = false;
+    updateTimerUI();
+
+    session.timerId = setInterval(() => {
+        if (session.isPaused) return;
+        session.timeLeft = Math.max(0, +(session.timeLeft - 0.1).toFixed(1));
+        updateTimerUI();
+
+        if (session.timeLeft <= 0) {
+            stopQuestionTimer();
+            handleTimeout();
+        }
+    }, 100);
+}
+
+function pauseQuestionTimer() {
+    session.isPaused = true;
+}
+
+function stopQuestionTimer() {
+    if (session.timerId) {
+        clearInterval(session.timerId);
+        session.timerId = null;
+    }
+}
+
+function updateTimerUI() {
+    const textEl = document.getElementById('timer-text');
+    const barEl = document.getElementById('timer-bar');
+    if (!textEl || !barEl) return;
+
+    const ceilSec = Math.ceil(session.timeLeft);
+    const pct = session.timeTotal > 0 ? (session.timeLeft / session.timeTotal) * 100 : 0;
+
+    textEl.textContent = `${ceilSec}びょう`;
+    barEl.style.width = `${pct}%`;
+
+    if (ceilSec <= 5) {
+        textEl.className = "text-base sm:text-lg font-black tabular-nums text-rose-600 animate-pulse whitespace-nowrap";
+        barEl.className = "h-full bg-rose-500 transition-all duration-100 ease-linear";
+    } else {
+        const isSerious = appState.isSeriousMode;
+        textEl.className = `text-base sm:text-lg font-black tabular-nums ${isSerious ? 'text-rose-600' : 'text-sky-600'} whitespace-nowrap`;
+        barEl.className = `h-full ${isSerious ? 'bg-rose-500' : 'bg-sky-500'} transition-all duration-100 ease-linear`;
+    }
+}
+
+function renderDiagramSVG(type) {
+    if (!type) return '';
+    if (type === 'l_shape') {
+        // L字型（6×6のうち左上3×3欠け＝27個）
+        let rects = '';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 6; c++) {
+                if (r < 3 && c < 3) continue;
+                rects += `<rect x="${10 + c * 22}" y="${8 + r * 22}" width="20" height="20" fill="#fce7f3" stroke="#db2777" stroke-width="1.5" rx="2"/>`;
+            }
+        }
+        return `<svg viewBox="0 0 152 148" class="w-32 h-32 sm:w-36 sm:h-36 mx-auto my-1">${rects}</svg>`;
+    }
+    if (type === 'ohajiki') {
+        // おはじき（6×5のうち右下4個欠け＝26個）
+        let dots = '';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 5; c++) {
+                if (r >= 2 && c >= 4) continue;
+                dots += `<circle cx="${22 + c * 24}" cy="${14 + r * 21}" r="7.5" fill="#fb923c" stroke="#c2410c" stroke-width="1.5"/>`;
+            }
+        }
+        return `<svg viewBox="0 0 140 135" class="w-32 h-32 sm:w-36 sm:h-36 mx-auto my-1">${dots}</svg>`;
+    }
+    if (type === 'triangles') {
+        // △（上から 2, 2, 4, 4, 4 ＝ 16個）
+        let tris = '';
+        const counts = [2, 2, 4, 4, 4];
+        counts.forEach((cnt, r) => {
+            const startCol = 4 - cnt;
+            for (let i = 0; i < cnt; i++) {
+                const c = startCol + i;
+                const cx = 24 + c * 26;
+                const cy = 14 + r * 24;
+                tris += `<polygon points="${cx},${cy - 8} ${cx - 9},${cy + 8} ${cx + 9},${cy + 8}" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>`;
+            }
+        });
+        return `<svg viewBox="0 0 126 130" class="w-28 h-28 sm:w-32 sm:h-32 mx-auto my-1">${tris}</svg>`;
+    }
+    if (type === 'dots') {
+        // ●（上から 2, 4, 4, 2 ＝ 12個）
+        let dots = '';
+        const rows = [
+            [1, 2],
+            [0, 1, 2, 3],
+            [0, 1, 2, 3],
+            [1, 2]
+        ];
+        rows.forEach((cols, r) => {
+            cols.forEach(c => {
+                dots += `<circle cx="${24 + c * 28}" cy="${16 + r * 24}" r="7.5" fill="#fdba74" stroke="#ea580c" stroke-width="1.5"/>`;
+            });
+        });
+        return `<svg viewBox="0 0 132 106" class="w-32 h-24 sm:w-36 sm:h-28 mx-auto my-1">${dots}</svg>`;
+    }
+    if (type === 'ribbons') {
+        // リボン（カ:2, キ:15, ク:3, ケ:10）
+        let grid = '';
+        for (let i = 0; i <= 15; i++) {
+            const x = 32 + i * 16;
+            grid += `<line x1="${x}" y1="6" x2="${x}" y2="104" stroke="#cbd5e1" stroke-width="1"/>`;
+        }
+        const bars = [
+            { label: 'カ', len: 2, color: '#bef264', y: 10 },
+            { label: 'キ', len: 15, color: '#bae6fd', y: 34 },
+            { label: 'ク', len: 3, color: '#fed7aa', y: 58 },
+            { label: 'ケ', len: 10, color: '#fbcfe8', y: 82 }
+        ];
+        let barSvg = '';
+        bars.forEach(b => {
+            barSvg += `<text x="14" y="${b.y + 13}" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">${b.label}</text>`;
+            barSvg += `<rect x="32" y="${b.y}" width="${b.len * 16}" height="16" fill="${b.color}" stroke="#475569" stroke-width="1.5"/>`;
+        });
+        return `<svg viewBox="0 0 282 108" class="w-full max-w-xs h-24 mx-auto my-1">${grid}${barSvg}</svg>`;
+    }
+    if (type === 'frac_half') {
+        return `<svg viewBox="0 0 100 100" class="w-24 h-24 mx-auto my-1">
+            <rect x="10" y="10" width="80" height="40" fill="#bae6fd"/>
+            <rect x="10" y="50" width="80" height="40" fill="#ffffff"/>
+            <rect x="10" y="10" width="80" height="80" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+            <line x1="10" y1="50" x2="90" y2="50" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+        </svg>`;
+    }
+    if (type === 'frac_quarter') {
+        return `<svg viewBox="0 0 100 100" class="w-24 h-24 mx-auto my-1">
+            <rect x="50" y="10" width="20" height="80" fill="#fbcfe8"/>
+            <rect x="10" y="10" width="80" height="80" fill="none" stroke="#db2777" stroke-width="2.5"/>
+            <line x1="30" y1="10" x2="30" y2="90" stroke="#db2777" stroke-width="1.8" stroke-dasharray="4,3"/>
+            <line x1="50" y1="10" x2="50" y2="90" stroke="#db2777" stroke-width="1.8" stroke-dasharray="4,3"/>
+            <line x1="70" y1="10" x2="70" y2="90" stroke="#db2777" stroke-width="1.8" stroke-dasharray="4,3"/>
+        </svg>`;
+    }
+    if (type === 'frac_eighth') {
+        return `<svg viewBox="0 0 100 100" class="w-24 h-24 mx-auto my-1">
+            <path d="M50,50 L10,50 A40,40 0 0,0 21.7,78.3 Z" fill="#fed7aa"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+            <line x1="10" y1="50" x2="90" y2="50" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <line x1="50" y1="10" x2="50" y2="90" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <line x1="21.7" y1="21.7" x2="78.3" y2="78.3" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <line x1="78.3" y1="21.7" x2="21.7" y2="78.3" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3,3"/>
+        </svg>`;
+    }
+    if (type === 'tape_3x') {
+        return `<svg viewBox="0 0 240 76" class="w-full max-w-xs h-20 mx-auto my-1">
+            <text x="16" y="26" font-size="14" font-weight="bold" fill="#334155" text-anchor="middle">ア</text>
+            <rect x="34" y="12" width="60" height="18" fill="#bae6fd" stroke="#334155" stroke-width="1.5"/>
+            <text x="16" y="58" font-size="14" font-weight="bold" fill="#334155" text-anchor="middle">イ</text>
+            <rect x="34" y="44" width="180" height="18" fill="#fed7aa" stroke="#334155" stroke-width="1.5"/>
+            <line x1="94" y1="6" x2="94" y2="68" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <line x1="154" y1="6" x2="154" y2="68" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3"/>
+        </svg>`;
+    }
+    return '';
+}
+
+function renderCurrentQuestion() {
+    const q = session.queue[session.currentIndex];
+    session.inputBuffer = "";
+    session.isAnswered = false;
+
+    const total = session.queue.length;
+    const currentNum = session.currentIndex + 1;
+    const isSerious = appState.isSeriousMode;
+
+    // ヘッダーバッジ更新
+    const roundBadge = document.getElementById('quiz-round-badge');
+    if (session.isRevengeRound) {
+        roundBadge.className = "px-2.5 py-0.5 rounded-xl text-xs font-black bg-amber-100 text-amber-800 whitespace-nowrap";
+        roundBadge.textContent = `🔥 リベンジ ${currentNum}/${total}`;
+    } else {
+        roundBadge.className = isSerious
+            ? "px-2.5 py-0.5 rounded-xl text-xs font-black bg-rose-100 text-rose-800 whitespace-nowrap"
+            : "px-2.5 py-0.5 rounded-xl text-xs font-black bg-sky-100 text-sky-800 whitespace-nowrap";
+        roundBadge.textContent = `だい ${currentNum}/${total} もん`;
+    }
+
+    const typeBadge = document.getElementById('quiz-type-badge');
+    if (q.type === 'calc') {
+        typeBadge.textContent = "⌨️ テンキー";
+        typeBadge.className = "px-2 py-0.5 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 whitespace-nowrap";
+    } else if (q.type === 'hissan') {
+        typeBadge.textContent = "✏️ ひっ算";
+        typeBadge.className = "px-2 py-0.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 whitespace-nowrap";
+    } else {
+        typeBadge.textContent = "📖 文章題";
+        typeBadge.className = "px-2 py-0.5 rounded-xl text-[11px] font-bold bg-purple-50 text-purple-700 whitespace-nowrap";
+    }
+
+    document.getElementById('q-unit-label').textContent = q.unitTitle || "";
+    const nigateTag = document.getElementById('q-nigate-tag');
+    if (q.isNigate || (appState.mistakeCounts[q.id] >= 2)) {
+        nigateTag.classList.remove('hidden');
+    } else {
+        nigateTag.classList.add('hidden');
+    }
+
+    // フィードバック欄を隠す
+    document.getElementById('q-feedback-area').classList.add('hidden');
+
+    // 問題コンテンツと操作UIの描画
+    const contentArea = document.getElementById('q-content-area');
+    const diagramHTML = renderDiagramSVG(q.diagram);
+
+    if (q.type === 'calc') {
+        // --- テンキー自動判定タイプ ---
+        const formattedMain = q.mainText.replace(/\n/g, '<br>');
+        contentArea.innerHTML = `
+            <p class="text-xs sm:text-sm font-bold text-slate-500 mb-1 text-center">${q.prompt}</p>
+            ${diagramHTML}
+            <div class="${diagramHTML ? 'text-lg sm:text-2xl' : 'text-2xl sm:text-3xl'} font-black text-slate-800 text-center leading-snug mb-2">
+                ${formattedMain}
+            </div>
+            <div class="w-full max-w-xs">
+                <div id="calc-input-display" class="h-11 sm:h-13 rounded-2xl bg-slate-100 border-2 border-sky-300 flex items-center justify-center text-2xl sm:text-3xl font-black text-sky-900 tracking-wider shadow-inner">
+                    <span class="text-slate-300 text-sm sm:text-base">こたえを いれてね</span>
+                </div>
+            </div>
+        `;
+        renderKeypadControls();
+    } else if (q.type === 'hissan') {
+        // --- 筆算タイプ ---
+        contentArea.innerHTML = `
+            <p class="text-xs sm:text-sm font-bold text-slate-500 mb-2 text-center">ノートに ひっ算を かいて けいさんしよう！</p>
+            <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl px-7 py-3 shadow-inner">
+                <div class="hissan-grid text-3xl sm:text-4xl font-black text-slate-800 text-right leading-tight">
+                    <div>${q.top}</div>
+                    <div class="border-b-4 border-slate-800 pb-1.5 mt-0.5 flex items-center justify-between gap-4">
+                        <span class="text-2xl sm:text-3xl text-slate-600">${q.op === '-' ? '－' : '＋'}</span>
+                        <span>${q.bottom}</span>
+                    </div>
+                    <div id="hissan-answer-slot" class="pt-1.5 text-rose-600 min-h-[2.4rem]">？</div>
+                </div>
+            </div>
+        `;
+        renderSelfCheckRevealButton();
+    } else {
+        // --- 文章題タイプ ---
+        const formattedPrompt = q.prompt.replace(/\n/g, '<br>');
+        contentArea.innerHTML = `
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 sm:p-3.5 w-full text-left">
+                <p class="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+                    ${formattedPrompt}
+                </p>
+                ${diagramHTML}
+            </div>
+            <p class="text-[11px] sm:text-xs font-black text-sky-700 mt-1.5">
+                ✏️ ノートに「しき」と「こたえ」を かいたら ボタンをおそう！
+            </p>
+        `;
+        renderSelfCheckRevealButton();
+    }
+
+    startQuestionTimer(q.timeLimit || (q.type === 'calc' ? 15 : q.type === 'hissan' ? 40 : 50));
+}
+
+// テンキーUI描画（スマホ1画面に収まるコンパクト高さ）
+function renderKeypadControls() {
+    const controls = document.getElementById('quiz-controls-area');
+    controls.innerHTML = `
+        <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
+            ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => `
+                <button onclick="pressKey('${num}')" class="py-2.5 sm:py-3 rounded-xl bg-white border-b-3 border-slate-300 text-xl sm:text-2xl font-black text-slate-800 shadow-sm active:translate-y-0.5 hover:bg-slate-50 transition">
+                    ${num}
+                </button>
+            `).join('')}
+            <button onclick="pressBackspace()" class="py-2.5 sm:py-3 rounded-xl bg-amber-100 border-b-3 border-amber-300 text-sm sm:text-base font-black text-amber-900 shadow-sm active:translate-y-0.5 hover:bg-amber-200 transition">
+                ⌫ けす
+            </button>
+            <button onclick="pressKey('0')" class="py-2.5 sm:py-3 rounded-xl bg-white border-b-3 border-slate-300 text-xl sm:text-2xl font-black text-slate-800 shadow-sm active:translate-y-0.5 hover:bg-slate-50 transition">
+                0
+            </button>
+            <button onclick="submitCalcAnswer()" class="py-2.5 sm:py-3 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-b-3 border-emerald-700 text-base sm:text-lg font-black text-white shadow-sm active:translate-y-0.5 hover:brightness-105 transition">
+                けってい！
+            </button>
+        </div>
+    `;
+}
+
+function pressKey(digit) {
+    if (session.isAnswered) return;
+    if (session.inputBuffer.length >= 6) return;
+    session.inputBuffer += digit;
+    updateCalcDisplay();
+}
+
+function pressBackspace() {
+    if (session.isAnswered) return;
+    session.inputBuffer = session.inputBuffer.slice(0, -1);
+    updateCalcDisplay();
+}
+
+function updateCalcDisplay() {
+    const disp = document.getElementById('calc-input-display');
+    if (!disp) return;
+    if (session.inputBuffer === "") {
+        disp.innerHTML = `<span class="text-slate-300 text-base sm:text-lg">こたえを いれてね</span>`;
+    } else {
+        disp.textContent = session.inputBuffer;
+    }
+}
+
+// テンキー問題の正誤判定（単一ソース: q.answer のみと照合）
+function submitCalcAnswer() {
+    if (session.isAnswered) return;
+    if (session.inputBuffer === "") {
+        showToast("すうじを いれてから「けってい！」をおしてね");
+        return;
+    }
+
+    pauseQuestionTimer();
+    session.isAnswered = true;
+
+    const q = session.queue[session.currentIndex];
+    const normalizedUser = String(Number(session.inputBuffer)); // "05" -> "5" 正規化
+    const normalizedCorrect = String(q.answer).trim();
+    const isCorrect = (normalizedUser === normalizedCorrect);
+
+    recordResult(q, isCorrect);
+    showFeedbackUI(q, isCorrect, false);
+}
+
+// 筆算・文章題の「こたえを見る」ボタン描画
+function renderSelfCheckRevealButton() {
+    const controls = document.getElementById('quiz-controls-area');
+    controls.innerHTML = `
+        <button onclick="revealSelfCheckAnswer()" class="w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-xl text-white bg-gradient-to-b from-amber-400 to-orange-500 shadow-lg hover:brightness-105 active:scale-98 transition">
+            👀 こたえを見る
+        </button>
+    `;
+}
+
+function revealSelfCheckAnswer() {
+    if (session.isAnswered) return;
+    pauseQuestionTimer(); // タップした瞬間にタイマー一時停止！
+    session.isAnswered = true;
+
+    const q = session.queue[session.currentIndex];
+    if (q.type === 'hissan') {
+        const slot = document.getElementById('hissan-answer-slot');
+        if (slot) slot.textContent = q.answer;
+    }
+
+    showFeedbackUI(q, null, false);
+}
+
+// 時間切れ時の処理
+function handleTimeout() {
+    if (session.isAnswered) return;
+    session.isAnswered = true;
+    const q = session.queue[session.currentIndex];
+
+    if (q.type === 'hissan') {
+        const slot = document.getElementById('hissan-answer-slot');
+        if (slot) slot.textContent = q.answer;
+    }
+
+    // 時間切れはリベンジ対象として記録
+    recordResult(q, false);
+    showFeedbackUI(q, false, true);
+}
+
+// 結果記録（リベンジリスト＆にがてリスト更新）
+function recordResult(q, isCorrect) {
+    if (!isCorrect) {
+        session.revengeQueue.push(q);
+        appState.mistakeCounts[q.id] = (appState.mistakeCounts[q.id] || 0) + 1;
+        saveState();
+    }
+}
+
+// 解説・フィードバック画面と次へボタンの表示
+function showFeedbackUI(q, isCorrect, isTimeout) {
+    const fbArea = document.getElementById('q-feedback-area');
+    const fbMoffun = document.getElementById('feedback-moffun');
+    const fbTitle = document.getElementById('feedback-title');
+    const fbAnswerBox = document.getElementById('feedback-answer-box');
+    const fbHint = document.getElementById('feedback-hint');
+    const controls = document.getElementById('quiz-controls-area');
+
+    fbArea.classList.remove('hidden');
+
+    // 答えテキスト組み立て（単一ソースから生成）
+    if (q.type === 'word') {
+        fbAnswerBox.innerHTML = `
+            <div>しき：<span class="text-rose-600 font-black">${q.formula}</span></div>
+            <div class="mt-0.5">こたえ：<span class="text-rose-600 font-black">${q.answerText}</span></div>
+        `;
+    } else {
+        fbAnswerBox.innerHTML = `せいかい：<span class="text-rose-600 font-black text-xl">${q.answer}</span>`;
+    }
+    fbHint.textContent = `💡 ポイント：${q.hint || ""}`;
+
+    if (q.type === 'calc') {
+        // 自動判定済みの表示
+        if (isCorrect) {
+            fbArea.className = "mt-3 rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300";
+            fbMoffun.innerHTML = getMoffunSVG(appState.isSeriousMode, 'happy');
+            fbTitle.className = "text-lg sm:text-xl font-black mb-1 text-emerald-700";
+            fbTitle.textContent = "⭕ だいせいかい！すごい！";
+        } else {
+            fbArea.className = "mt-3 rounded-2xl p-4 border-2 bg-rose-50 border-rose-300";
+            fbMoffun.innerHTML = getMoffunSVG(appState.isSeriousMode, 'normal');
+            fbTitle.className = "text-lg sm:text-xl font-black mb-1 text-rose-700";
+            fbTitle.textContent = isTimeout ? "⏰ じかんぎれ！こたえを おぼえよう" : `❌ ざんねん！（きみのこたえ：${session.inputBuffer}）`;
+        }
+
+        controls.innerHTML = `
+            <button onclick="nextQuestion()" class="w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-xl text-white bg-gradient-to-b from-sky-400 to-sky-600 shadow-lg hover:brightness-105 active:scale-98 transition">
+                つぎへ すすむ ➔
+            </button>
+        `;
+    } else {
+        // 筆算・文章題：時間切れなら自動で「まだ！」扱い、それ以外は2択自己申告
+        if (isTimeout) {
+            fbArea.className = "mt-1.5 rounded-2xl p-2.5 sm:p-3 border-2 bg-rose-50 border-rose-300 shrink-0";
+            fbMoffun.innerHTML = getMoffunSVG(appState.isSeriousMode, 'normal');
+            fbTitle.className = "text-sm sm:text-base font-black mb-0.5 text-rose-700";
+            fbTitle.textContent = "⏰ じかんぎれ！リベンジで もう1回やろう！";
+
+            controls.innerHTML = `
+                <button onclick="nextQuestion()" class="w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-xl text-white bg-gradient-to-b from-amber-400 to-orange-500 shadow-lg hover:brightness-105 active:scale-98 transition">
+                    つぎへ すすむ ➔
+                </button>
+            `;
+        } else {
+            fbArea.className = "mt-1.5 rounded-2xl p-2.5 sm:p-3 border-2 bg-amber-50 border-amber-300 shrink-0";
+            fbMoffun.innerHTML = getMoffunSVG(appState.isSeriousMode, 'normal');
+            fbTitle.className = "text-sm sm:text-base font-black mb-0.5 text-amber-900";
+            fbTitle.textContent = "ノートの こたえと あっていたかな？";
+
+            controls.innerHTML = `
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="handleSelfAssessment(false)" class="py-3 rounded-2xl font-black text-base sm:text-lg text-rose-800 bg-rose-100 border-2 border-rose-300 shadow-sm active:scale-95 transition">
+                        💦 まだ！<span class="block text-[11px] font-bold">（もう1回やる）</span>
+                    </button>
+                    <button onclick="handleSelfAssessment(true)" class="py-3 rounded-2xl font-black text-base sm:text-lg text-white bg-gradient-to-b from-emerald-400 to-emerald-600 shadow-md active:scale-95 transition">
+                        ⭕ できた！<span class="block text-[11px] font-bold">（ばっちり！）</span>
+                    </button>
+                </div>
+            `;
+        }
+    }
+}
+
+function handleSelfAssessment(isSuccess) {
+    const q = session.queue[session.currentIndex];
+    recordResult(q, isSuccess);
+    nextQuestion();
+}
+
+function nextQuestion() {
+    session.currentIndex++;
+    if (session.currentIndex < session.queue.length) {
+        renderCurrentQuestion();
+    } else {
+        finishRound();
+    }
+}
+
+function confirmQuitQuiz() {
+    pauseQuestionTimer();
+    showConfirmDialog("とちゅうで やめて トップにもどりますか？", () => {
+        goHome();
+    });
+    // キャンセルされたらタイマー再開
+    document.getElementById('confirm-btn-cancel').onclick = () => {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        if (!session.isAnswered) session.isPaused = false;
+    };
+}
+
+/**
+ * ============================================================================
+ * 8. ラウンド終了判定（リベンジ突入 or 完全クリア報酬画面）
+ * ============================================================================
+ */
+function finishRound() {
+    stopQuestionTimer();
+
+    if (session.revengeQueue.length > 0) {
+        // 間違えた問題が1問でもあればリベンジ画面へ！
+        document.getElementById('revenge-moffun').innerHTML = getMoffunSVG(true, 'normal');
+        document.getElementById('revenge-message').innerHTML = `
+            おしい！まちがえた問題が <span class="text-rose-600 font-black text-2xl">${session.revengeQueue.length}</span> もん あるよ。<br>
+            きょうのうちに ぜんぶ せいかいして 完全クリアしよう！
+        `;
+        switchScreen('screen-revenge');
+    } else {
+        // リベンジリストが空＝完全クリア！
+        showClearScreen();
+    }
+}
+
+function showClearScreen() {
+    document.getElementById('clear-moffun').innerHTML = getMoffunSVG(appState.isSeriousMode, 'happy');
+    switchScreen('screen-clear');
+    launchConfetti();
+}
+
+function launchConfetti() {
+    const colors = ['#f43f5e', '#38bdf8', '#facc15', '#4ade80', '#a855f7', '#fb923c'];
+    for (let i = 0; i < 45; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        el.style.animationDelay = (Math.random() * 0.8) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4500);
+    }
+}
+
+/**
+ * ============================================================================
+ * 9. 親用管理画面（⚙️）ロジック
+ * ============================================================================
+ */
+function openSettings() {
+    renderSettingsUnitList();
+    document.getElementById('settings-nigate-info').textContent = `現在 ${getNigateIds().length} 問が登録されています`;
+    document.getElementById('json-feedback-msg').classList.add('hidden');
+    document.getElementById('modal-settings').classList.remove('hidden');
+}
+
+function closeSettings() {
+    document.getElementById('modal-settings').classList.add('hidden');
+    renderHome();
+}
+
+function renderSettingsUnitList() {
+    const container = document.getElementById('settings-unit-list');
+    container.innerHTML = '';
+
+    appState.units.forEach((unit, idx) => {
+        const row = document.createElement('div');
+        row.className = "flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200";
+        row.innerHTML = `
+            <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
+                <input type="checkbox" ${unit.enabled ? 'checked' : ''} onchange="toggleUnitEnabled(${idx})" class="w-5 h-5 accent-sky-600 shrink-0">
+                <div class="truncate">
+                    <p class="font-black text-slate-800 truncate">${unit.title}</p>
+                    <p class="text-xs text-slate-500">${unit.questions.length}問収録</p>
+                </div>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleUnitTestPrep(${idx})" class="px-2.5 py-1.5 rounded-xl text-xs font-black border transition ${unit.isTestPrep ? 'bg-rose-100 text-rose-700 border-rose-300' : 'bg-white text-slate-400 border-slate-200'}">
+                    🔥対策
+                </button>
+                <button onclick="deleteUnit(${idx})" aria-label="削除" class="p-2 rounded-xl bg-white text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition">
+                    🗑️
+                </button>
+            </div>
+        `;
+        container.appendChild(row);
+    });
+}
+
+function toggleUnitEnabled(idx) {
+    appState.units[idx].enabled = !appState.units[idx].enabled;
+    saveState();
+}
+
+function toggleUnitTestPrep(idx) {
+    appState.units[idx].isTestPrep = !appState.units[idx].isTestPrep;
+    saveState();
+    renderSettingsUnitList();
+}
+
+function deleteUnit(idx) {
+    const unit = appState.units[idx];
+    showConfirmDialog(`「${unit.title}」を削除しますか？`, () => {
+        appState.units.splice(idx, 1);
+        saveState();
+        renderSettingsUnitList();
+        showToast("単元を削除しました");
+    });
+}
+
+function addUnitFromJSON() {
+    const rawJson = document.getElementById('input-unit-json').value.trim();
+    const customTitle = document.getElementById('input-unit-title').value.trim();
+    const isTestPrep = document.getElementById('input-unit-testprep').checked;
+    const msgEl = document.getElementById('json-feedback-msg');
+
+    if (!rawJson) {
+        msgEl.textContent = "⚠️ JSONコードを貼り付けてください。";
+        msgEl.className = "text-xs font-bold text-rose-600";
+        msgEl.classList.remove('hidden');
+        return;
+    }
+
+    try {
+        // マークダウンの ```json ... ``` が含まれていても自動除去
+        const cleaned = rawJson.replace(/^```json\s*/i, '').replace(/```\s*$/, '');
+        const parsed = JSON.parse(cleaned);
+
+        const questionsArray = Array.isArray(parsed) ? parsed : parsed.questions;
+        if (!Array.isArray(questionsArray) || questionsArray.length === 0) {
+            throw new Error("questions配列が見つかりません。");
+        }
+
+        const nowId = "unit_" + Date.now();
+        const finalTitle = customTitle || parsed.title || `追加単元 (${new Date().toLocaleDateString('ja-JP')})`;
+
+        const normalizedQuestions = questionsArray.map((q, i) => ({
+            id: q.id || `${nowId}_q${i}`,
+            type: ['calc', 'hissan', 'word'].includes(q.type) ? q.type : 'calc',
+            prompt: q.prompt || "もんだいを とこう！",
+            mainText: q.mainText || "",
+            top: q.top || "",
+            op: q.op || "+",
+            bottom: q.bottom || "",
+            formula: q.formula || "",
+            answerText: q.answerText || String(q.answer || ""),
+            answer: String(q.answer || "").trim(),
+            hint: q.hint || "ていねいに けいさんしよう！",
+            timeLimit: Number(q.timeLimit) || (q.type === 'word' ? 50 : q.type === 'hissan' ? 40 : 15)
+        }));
+
+        appState.units.unshift({
+            id: nowId,
+            title: finalTitle,
+            isTestPrep: isTestPrep,
+            enabled: true,
+            questions: normalizedQuestions
+        });
+
+        saveState();
+        renderSettingsUnitList();
+        document.getElementById('input-unit-json').value = '';
+        document.getElementById('input-unit-title').value = '';
+
+        msgEl.textContent = `✅ 「${finalTitle}」（${normalizedQuestions.length}問）を追加しました！`;
+        msgEl.className = "text-xs font-bold text-emerald-600";
+        msgEl.classList.remove('hidden');
+        showToast("新しい単元を追加しました！");
+    } catch (err) {
+        msgEl.textContent = `❌ JSONの形式が正しくありません: ${err.message}`;
+        msgEl.className = "text-xs font-bold text-rose-600";
+        msgEl.classList.remove('hidden');
+    }
+}
+
+function copyAIPrompt() {
+    const promptText = `添付した小学2年生の算数プリント（または計算ドリル）の画像を読み取り、以下のJSON形式のみを出力してください。
+問題の種類に応じて type を使い分けてください：
+1. 暗算・九九・穴埋め・数のしくみ（テンキー入力）: "type": "calc", "prompt": "問題文", "mainText": "式や数字", "answer": "半角数字のみの正解", "hint": "解説", "timeLimit": 15
+2. 筆算（ノート計算）: "type": "hissan", "top": "上の数", "op": "+ または -", "bottom": "下の数", "answer": "半角数字の正解", "hint": "繰り上がり・繰り下がりの解説", "timeLimit": 40
+3. 文章題（ノートに式と答え）: "type": "word", "prompt": "問題文", "formula": "正しい式", "answerText": "単位つきの答え", "hint": "考え方", "timeLimit": 50
+
+出力形式:
+{
+  "title": "単元名",
+  "questions": [ ... ]
+}`;
+
+    const temp = document.createElement('textarea');
+    temp.value = promptText;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+    showToast("AI画像変換用プロンプトをコピーしました！");
+}
+
+function clearNigateList() {
+    showConfirmDialog("「にがてリスト」の記録をリセットしますか？", () => {
+        appState.mistakeCounts = {};
+        saveState();
+        document.getElementById('settings-nigate-info').textContent = "現在 0 問が登録されています";
+        showToast("にがてリストをリセットしました");
+    });
+}
+
+function resetAllDataToDefault() {
+    showConfirmDialog("すべての単元と学習記録を初期状態に戻しますか？", () => {
+        appState.units = JSON.parse(JSON.stringify(DEFAULT_UNITS));
+        appState.mistakeCounts = {};
+        saveState();
+        renderSettingsUnitList();
+        document.getElementById('settings-nigate-info').textContent = "現在 0 問が登録されています";
+        showToast("初期データに戻しました");
+    });
+}
+
+// 初期化実行
+window.onload = function() {
+    loadState();
+    renderHome();
+};
+</script>
+</body>
+</html>
