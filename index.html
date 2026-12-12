@@ -6,13 +6,15 @@
     <title>モッフンからの挑戦！算数トレーニング</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Zen Maru Gothic for friendly 2nd-grade readability -->
+    <!-- Google Fonts: 漢字アプリと同じ丸ゴシック -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
+        /* 画面の大きさに合わせて全体を拡大縮小（スマホ・タブレット・パソコン共通） */
+        html { font-size: clamp(13px, min(1.9vh, 4.6vw), 20px); }
         * {
-            font-family: 'Zen Maru Gothic', sans-serif;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
@@ -75,6 +77,25 @@
         }
         .kuku-shake { animation: kukuShake .3s; }
 
+        /* ===== 画面サイズ別の調整（1画面に収める） ===== */
+        .app-header { padding-top: .625rem; padding-bottom: .625rem; }
+        .home-moffun { width: 9rem; height: 9rem; }
+        @media (max-height: 640px) { .home-moffun { width: 6rem; height: 6rem; } }
+        @media (max-height: 480px) { .home-moffun { display: none; } }
+        @media (max-height: 500px) {
+            .app-header { padding-top: .25rem; padding-bottom: .25rem; }
+        }
+        /* 横向きの低い画面（スマホ横持ち）：問題は左、テンキーは右に並べる */
+        @media (max-height: 500px) and (orientation: landscape) {
+            #screen-quiz:not(.hidden), #screen-kuku:not(.hidden) {
+                display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); gap: .5rem;
+            }
+            #screen-quiz > header, #screen-kuku > header { grid-column: 1 / 3; }
+            #screen-quiz > main, #screen-kuku > main { grid-column: 1; grid-row: 2; min-height: 0; }
+            #screen-quiz > footer, #screen-kuku > footer { grid-column: 2; grid-row: 2; align-self: center; min-height: 0; }
+            #revenge-moffun, #clear-moffun { display: none; }
+        }
+
         /* カスタムスクロールバー */
         ::-webkit-scrollbar {
             width: 6px;
@@ -87,67 +108,56 @@
 </head>
 <body class="bg-sky-50 text-slate-800 h-[100dvh] overflow-hidden flex flex-col transition-colors duration-300 select-none">
 
-    <!-- メインコンテナ -->
-    <div id="app" class="w-full max-w-xl mx-auto flex-1 h-full flex flex-col p-2.5 sm:p-4 overflow-hidden">
-        
-        <!-- ==================== 1. ホーム画面 ==================== -->
-        <div id="screen-home" class="flex-1 h-full flex flex-col justify-between gap-2 overflow-hidden">
-            <!-- トップバー：親用設定ボタン（演出は選んだ単元で自動切替） -->
-            <header class="flex items-center justify-between gap-2 shrink-0">
-                <div class="flex-1"></div>
-                <button onclick="openSettings()" aria-label="おうちの人用せってい" class="p-2.5 rounded-2xl bg-white/90 border border-slate-200 shadow-sm hover:bg-slate-100 active:scale-95 transition text-slate-600 shrink-0">
-                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <!-- ヘッダー（漢字アプリと共通デザイン） -->
+    <header class="app-header bg-white/90 backdrop-blur-sm shadow-sm px-4 flex justify-between items-center shrink-0 z-20">
+        <div class="flex items-center gap-2 min-w-0">
+            <span id="app-title" class="text-xl font-extrabold tracking-tight text-sky-600 truncate">モッフン算数ドリル</span>
+            <span id="mode-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-red-500 text-white animate-pulse whitespace-nowrap">テスト直前モード</span>
+        </div>
+        <button onclick="openSettings()" aria-label="おうちの人用せってい" title="おうちの人用メニュー" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition shrink-0">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
-                </button>
-            </header>
+        </button>
+    </header>
 
-            <!-- タイトル＆モッフン登場エリア -->
-            <main class="flex-1 flex flex-col items-center justify-center text-center min-h-0 overflow-hidden">
-                <div id="mode-badge" class="inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-sky-200/80 text-sky-900 mb-1 shrink-0">
-                    小学2年生 算数トレーニング
+    <!-- メインコンテナ（1画面に収まる固定レイアウト） -->
+    <div id="app" class="w-full max-w-2xl mx-auto flex-1 min-h-0 flex flex-col p-3 gap-2 overflow-hidden">
+
+        <!-- ==================== 1. ホーム画面 ==================== -->
+        <div id="screen-home" class="flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-3 overflow-hidden">
+            <!-- モッフンSVG -->
+            <div id="home-moffun" class="home-moffun moffun-float shrink-0"></div>
+
+            <!-- モッフンのセリフ吹き出し -->
+            <div id="home-speech" class="relative bg-white p-4 rounded-3xl shadow-md border-2 border-sky-200 w-full shrink-0">
+                <div id="home-speech-arrow" class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-5 h-5 bg-white border-t-2 border-l-2 border-sky-200 rotate-45"></div>
+                <p id="home-speech-text" class="text-base font-bold leading-relaxed text-slate-700"></p>
+            </div>
+
+            <!-- 現在の出題設定サマリー -->
+            <div class="w-full grid grid-cols-2 gap-3 text-left shrink-0">
+                <div class="bg-white/80 p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0">
+                    <div class="text-xs text-slate-500 font-bold">えらばれているたんげん</div>
+                    <div id="active-units-count" class="text-sm font-extrabold text-sky-700 truncate mt-0.5">-</div>
                 </div>
-                <h1 id="app-title" class="text-xl sm:text-3xl font-black tracking-tight text-sky-950 mb-1 shrink-0 leading-tight">
-                    モッフンからの挑戦！<span class="text-sky-600">さんすうバトル</span>
-                </h1>
-
-                <!-- モッフンSVG -->
-                <div id="home-moffun" class="w-28 h-28 sm:w-36 sm:h-36 my-0.5 moffun-float shrink-0"></div>
-
-                <!-- モッフンのセリフ吹き出し -->
-                <div id="home-speech" class="relative bg-white rounded-2xl p-3 sm:p-4 shadow-sm border-2 border-sky-200 max-w-md w-full mt-1 shrink-0">
-                    <p id="home-speech-text" class="text-xs sm:text-base font-bold text-slate-700 leading-snug">
-                        「やっほー！きょうも 20もん ぜんぶ クリアして、ごほうびを ゲットしよう！」
-                    </p>
+                <div class="bg-white/80 p-3 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-bold">にがてリストの もんだい</div>
+                    <div id="nigate-count-badge" class="text-sm font-extrabold text-rose-600 mt-0.5">0もん</div>
                 </div>
-
-                <!-- 現在の出題設定サマリー -->
-                <div class="w-full max-w-md mt-2 bg-white/80 rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 text-left space-y-1.5 shrink-0">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="font-bold text-slate-500">📚 えらばれている単元：</span>
-                        <span id="active-units-count" class="font-black text-sky-700">5単元</span>
-                    </div>
-                    <div id="active-units-pills" class="flex flex-wrap gap-1 max-h-14 overflow-y-auto"></div>
-                    <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-                        <span class="font-bold text-slate-500">💦 にがてリスト（自動ゆうせん）：</span>
-                        <span id="nigate-count-badge" class="font-black text-amber-600">0もん</span>
-                    </div>
-                </div>
-            </main>
+            </div>
 
             <!-- スタートボタン -->
-            <footer class="shrink-0 pt-1">
-                <button id="btn-start-quiz" onclick="startSession(false)" class="w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-2xl text-white bg-gradient-to-b from-sky-400 to-sky-600 shadow-lg shadow-sky-200 hover:brightness-105 active:scale-98 transition flex items-center justify-center gap-2">
-                    <span>🚀 ちょうせんスタート！</span>
+            <div class="w-full shrink-0 space-y-2">
+                <button id="btn-start-quiz" onclick="startSession(false)" class="w-full py-4 px-6 bg-gradient-to-b from-sky-400 to-sky-600 text-white font-extrabold text-xl rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition transform flex flex-col items-center">
+                    <span>ちょうせん スタート！</span>
+                    <span class="text-xs font-normal opacity-90 mt-0.5">ぜん20もん（1もんごとの じかんせいげん！）</span>
                 </button>
-                <p class="text-center text-[11px] text-slate-500 mt-1 font-bold">
-                    ※ いろんな問題が ランダム（じゅんふどう）で 20もん でるよ！
-                </p>
-                <button onclick="openKuku()" class="w-full mt-1.5 py-2.5 rounded-2xl font-black text-base sm:text-lg text-emerald-900 bg-gradient-to-b from-emerald-200 to-emerald-300 border-b-4 border-emerald-500 shadow hover:brightness-105 active:translate-y-0.5 transition flex items-center justify-center gap-2">
+                <button onclick="openKuku()" class="w-full py-3 rounded-2xl font-extrabold text-lg text-emerald-900 bg-gradient-to-b from-emerald-200 to-emerald-300 border-b-4 border-emerald-500 shadow active:translate-y-0.5 transition flex items-center justify-center gap-2">
                     <span>⏱️ 九九タイムアタック</span>
                 </button>
-            </footer>
+            </div>
         </div>
 
         <!-- ==================== 2. クイズプレイ画面 ==================== -->
@@ -277,7 +287,7 @@
 
             <main class="flex-1 min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-md border-2 border-emerald-200 flex flex-col items-center justify-center relative overflow-hidden">
                 <!-- じゅんび -->
-                <div id="kuku-ready" class="flex flex-col items-center text-center gap-3">
+                <div id="kuku-ready" class="flex flex-col items-center text-center gap-3 w-full px-2">
                     <div id="kuku-ready-moffun" class="w-24 h-24 sm:w-32 sm:h-32 moffun-float"></div>
                     <p class="text-sm sm:text-base font-black text-slate-700 leading-snug">
                         1〜9のだんの 九九が ランダムで でるよ！<br>
@@ -1306,11 +1316,13 @@ const DEFAULT_UNITS = [
  * ============================================================================
  */
 const STORAGE_KEY = 'moffun_sansu_public_v1';
+const GRADUATE_STREAK = 2; // にがて問題を つづけて この回数 正解したら にがてリストから卒業
 
 let appState = {
     isSeriousMode: false,
     units: JSON.parse(JSON.stringify(DEFAULT_UNITS)),
     mistakeCounts: {}, // { questionId: count } 累計2回以上で「にがてリスト」扱い
+    correctStreak: {}, // { questionId: count } にがて問題を つづけて正解した回数（2回で卒業）
 };
 
 // セッション（1回のプレイ）中の動的状態
@@ -1336,7 +1348,8 @@ function loadState() {
                 appState = {
                     isSeriousMode: !!parsed.isSeriousMode,
                     units: parsed.units,
-                    mistakeCounts: parsed.mistakeCounts || {}
+                    mistakeCounts: parsed.mistakeCounts || {},
+                    correctStreak: parsed.correctStreak || {}
                 };
                 // 初期単元の自動同期：
                 //  ・端末にない初期単元は追加する
@@ -1424,66 +1437,38 @@ function updateSeriousMode() {
 function renderHome() {
     updateSeriousMode();
     const isSerious = appState.isSeriousMode;
-    const body = document.body;
     const badge = document.getElementById('mode-badge');
-    const title = document.getElementById('app-title');
     const moffunBox = document.getElementById('home-moffun');
     const speechBox = document.getElementById('home-speech');
+    const speechArrow = document.getElementById('home-speech-arrow');
     const speechText = document.getElementById('home-speech-text');
     const startBtn = document.getElementById('btn-start-quiz');
 
-    if (isSerious) {
-        body.className = "bg-rose-50 text-slate-800 h-[100dvh] overflow-hidden flex flex-col transition-colors duration-300 select-none";
-        
-        badge.className = "inline-block px-3 py-0.5 rounded-full text-xs font-black bg-rose-200 text-rose-900 mb-1 shrink-0";
-        badge.textContent = "🔥 テスト直前！本気モード 🔥";
-        title.innerHTML = `モッフンからの挑戦！<span class="text-rose-600">テスト直前SP</span>`;
-        
-        moffunBox.className = "w-28 h-28 sm:w-36 sm:h-36 my-0.5 moffun-serious shrink-0";
-        moffunBox.innerHTML = getMoffunSVG(true, 'normal');
-        
-        speechBox.className = "relative bg-white rounded-2xl p-3 sm:p-4 shadow-sm border-2 border-rose-300 max-w-md w-full mt-1 shrink-0";
-        speechText.textContent = "「テスト対策プリントと にがてな問題を ゆうせんして だすぞ！気合をいれて 全問クリアだ！」";
-        
-        startBtn.className = "w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-2xl text-white bg-gradient-to-b from-rose-500 to-red-600 shadow-lg shadow-rose-200 hover:brightness-105 active:scale-98 transition flex items-center justify-center gap-2";
-    } else {
-        body.className = "bg-sky-50 text-slate-800 h-[100dvh] overflow-hidden flex flex-col transition-colors duration-300 select-none";
-        
-        badge.className = "inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-sky-200/80 text-sky-900 mb-1 shrink-0";
-        badge.textContent = "小学2年生 算数トレーニング";
-        title.innerHTML = `モッフンからの挑戦！<span class="text-sky-600">さんすうバトル</span>`;
-        
-        moffunBox.className = "w-28 h-28 sm:w-36 sm:h-36 my-0.5 moffun-float shrink-0";
-        moffunBox.innerHTML = getMoffunSVG(false, 'normal');
-        
-        speechBox.className = "relative bg-white rounded-2xl p-3 sm:p-4 shadow-sm border-2 border-sky-200 max-w-md w-full mt-1 shrink-0";
-        speechText.textContent = "「やっほー！きょうも 20もん ぜんぶ クリアして、ごほうびを ゲットしよう！」";
-        
-        startBtn.className = "w-full py-3.5 sm:py-4 rounded-2xl font-black text-lg sm:text-2xl text-white bg-gradient-to-b from-sky-400 to-sky-600 shadow-lg shadow-sky-200 hover:brightness-105 active:scale-98 transition flex items-center justify-center gap-2";
-    }
+    document.body.className = `${isSerious ? 'bg-rose-50' : 'bg-sky-50'} text-slate-800 h-[100dvh] overflow-hidden flex flex-col transition-colors duration-300 select-none`;
+    badge.classList.toggle('hidden', !isSerious);
 
-    // 有効な単元サマリー描画
+    // 背の低い画面（横向きスマホなど）では、CSS（.home-moffun）でモッフンを小さく／非表示にして1画面に収める
+    moffunBox.className = `home-moffun ${isSerious ? 'moffun-serious' : 'moffun-float'} shrink-0`;
+    moffunBox.innerHTML = getMoffunSVG(isSerious, 'normal');
+
+    const border = isSerious ? 'border-red-400' : 'border-sky-200';
+    speechBox.className = `relative bg-white p-4 rounded-3xl shadow-md border-2 ${border} w-full shrink-0`;
+    speechArrow.className = `absolute -top-3 left-1/2 transform -translate-x-1/2 w-5 h-5 bg-white border-t-2 border-l-2 ${border} rotate-45`;
+    speechText.textContent = isSerious
+        ? "「テスト対策プリントと にがてな問題を ゆうせんして だすぞ！気合をいれて 全問クリアだ！」"
+        : "「やっほー！きょうも 20もん ぜんぶ クリアして、ごほうびを ゲットしよう！」";
+
+    startBtn.className = isSerious
+        ? 'w-full py-4 px-6 bg-gradient-to-b from-red-500 to-rose-700 text-white font-extrabold text-xl rounded-2xl shadow-lg shadow-red-200 active:scale-95 transition transform flex flex-col items-center'
+        : 'w-full py-4 px-6 bg-gradient-to-b from-sky-400 to-sky-600 text-white font-extrabold text-xl rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition transform flex flex-col items-center';
+
+    // 有効な単元サマリー
     const enabledUnits = appState.units.filter(u => u.enabled);
-    document.getElementById('active-units-count').textContent = `${enabledUnits.length}単元`;
-    
-    const pillsContainer = document.getElementById('active-units-pills');
-    pillsContainer.innerHTML = '';
-    if (enabledUnits.length === 0) {
-        pillsContainer.innerHTML = `<span class="text-xs text-rose-600 font-bold">※単元がえらばれていません。右上の⚙️からONにしてください</span>`;
-    } else {
-        enabledUnits.forEach(u => {
-            const span = document.createElement('span');
-            span.className = u.isTestPrep
-                ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200"
-                : "px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200";
-            span.textContent = u.title;
-            pillsContainer.appendChild(span);
-        });
-    }
+    document.getElementById('active-units-count').textContent =
+        enabledUnits.length > 0 ? enabledUnits.map(u => u.title).join(' / ') : 'えらばれていません（⚙️でONにしてね）';
 
     // にがて数表示
-    const nigateCount = getNigateIds().length;
-    document.getElementById('nigate-count-badge').textContent = `${nigateCount}もん`;
+    document.getElementById('nigate-count-badge').textContent = `${getNigateIds().length}もん`;
 }
 
 function switchScreen(screenId) {
@@ -1976,6 +1961,15 @@ function recordResult(q, isCorrect) {
     if (!isCorrect) {
         session.revengeQueue.push(q);
         appState.mistakeCounts[q.id] = (appState.mistakeCounts[q.id] || 0) + 1;
+        delete appState.correctStreak[q.id];
+        saveState();
+    } else if (!session.isRevengeRound && appState.mistakeCounts[q.id] >= 2) {
+        // リベンジは覚えた直後なので数えない
+        appState.correctStreak[q.id] = (appState.correctStreak[q.id] || 0) + 1;
+        if (appState.correctStreak[q.id] >= GRADUATE_STREAK) {
+            delete appState.mistakeCounts[q.id];
+            delete appState.correctStreak[q.id];
+        }
         saveState();
     }
 }
@@ -2424,6 +2418,7 @@ function copyAIPrompt() {
 function clearNigateList() {
     showConfirmDialog("「にがてリスト」の記録をリセットしますか？", () => {
         appState.mistakeCounts = {};
+        appState.correctStreak = {};
         saveState();
         document.getElementById('settings-nigate-info').textContent = "現在 0 問が登録されています";
         showToast("にがてリストをリセットしました");
@@ -2434,6 +2429,7 @@ function resetAllDataToDefault() {
     showConfirmDialog("すべての単元と学習記録を初期状態に戻しますか？", () => {
         appState.units = JSON.parse(JSON.stringify(DEFAULT_UNITS));
         appState.mistakeCounts = {};
+        appState.correctStreak = {};
         saveState();
         renderSettingsUnitList();
         document.getElementById('settings-nigate-info').textContent = "現在 0 問が登録されています";
