@@ -279,12 +279,12 @@
                         <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 truncate">⏱️ 九九タイムアタック</span>
                     </div>
                     <div class="flex items-center gap-1 text-slate-700 font-extrabold text-sm shrink-0">
-                        <span>のこり</span>
-                        <span id="kuku-time-text" class="text-base text-emerald-600 font-mono">180.0びょう</span>
+                        <span>タイム</span>
+                        <span id="kuku-time-text" class="text-base text-emerald-600 font-mono">0.0びょう</span>
                     </div>
                 </div>
                 <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                    <div id="kuku-time-bar" class="bg-emerald-500 h-full" style="width: 100%;"></div>
+                    <div id="kuku-time-bar" class="bg-emerald-500 h-full transition-all duration-200" style="width: 0%;"></div>
                 </div>
             </header>
 
@@ -293,11 +293,11 @@
                 <div id="kuku-ready" class="flex flex-col items-center text-center gap-3 w-full px-2">
                     <div id="kuku-ready-moffun" class="w-24 h-24 sm:w-32 sm:h-32 moffun-float"></div>
                     <p class="text-sm sm:text-base font-black text-slate-700 leading-snug">
-                        1〜9のだんの 九九が ランダムで でるよ！<br>
-                        <span id="kuku-limit-label">3ぷん</span>で 何もん せいかい できるかな？<br>
+                        九九 ぜんぶ（81もん）が ランダムで でるよ！<br>
+                        ぜんぶ とくまでの <span class="text-emerald-600">タイム</span>を きそおう！<br>
                         <span class="text-rose-600">まちがえたら、せいかいするまで 次に すすめないよ！</span>
                     </p>
-                    <p class="text-sm font-black text-amber-600">🏆 ベスト： <span id="kuku-best-ready">0</span> もん</p>
+                    <p class="text-sm font-black text-amber-600">🏆 ベスト： <span id="kuku-best-ready">きろくなし</span></p>
                     <button onclick="startKuku()" class="px-8 py-3 rounded-2xl font-black text-xl text-white bg-gradient-to-b from-emerald-400 to-emerald-600 shadow-lg hover:brightness-105 active:scale-95 transition">
                         🚀 スタート！
                     </button>
@@ -306,7 +306,7 @@
                 <!-- プレイ中 -->
                 <div id="kuku-play" class="hidden w-full flex flex-col items-center justify-center gap-2">
                     <div class="flex items-center gap-4 text-sm font-black">
-                        <span class="text-emerald-700">⭕ せいかい <span id="kuku-score" class="text-2xl tabular-nums">0</span></span>
+                        <span class="text-emerald-700">⭕ せいかい <span id="kuku-score" class="text-2xl tabular-nums">0</span><span class="text-sm"> / 81</span></span>
                         <span class="text-rose-600">❌ まちがい <span id="kuku-miss" class="text-lg tabular-nums">0</span></span>
                     </div>
                     <div id="kuku-question" class="text-5xl sm:text-6xl font-black text-slate-800 tabular-nums tracking-wide">3 × 4</div>
@@ -317,10 +317,10 @@
                 <div id="kuku-result" class="hidden flex flex-col items-center text-center gap-2">
                     <div id="kuku-result-moffun" class="w-24 h-24 sm:w-28 sm:h-28 moffun-float"></div>
                     <p id="kuku-result-badge" class="hidden px-3.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 font-black text-sm">🎉 ベストこうしん！ 🎉</p>
-                    <p class="text-sm font-black text-slate-500">けっか</p>
-                    <p class="text-4xl sm:text-5xl font-black text-emerald-600 tabular-nums"><span id="kuku-result-score">0</span><span class="text-xl text-slate-700"> もん せいかい</span></p>
+                    <p class="text-sm font-black text-slate-500">九九 81もん ぜんぶ クリア！</p>
+                    <p class="text-4xl sm:text-5xl font-black text-emerald-600 tabular-nums"><span id="kuku-result-score">0</span></p>
                     <p class="text-sm font-black text-rose-600">まちがい： <span id="kuku-result-miss">0</span> かい</p>
-                    <p class="text-sm font-black text-amber-600">🏆 ベスト： <span id="kuku-result-best">0</span> もん</p>
+                    <p class="text-sm font-black text-amber-600">🏆 ベスト： <span id="kuku-result-best">0</span></p>
                 </div>
             </main>
 
@@ -2132,23 +2132,28 @@ function launchConfetti() {
 
 /**
  * ============================================================================
- * 8.5 九九タイムアタック（制限時間内の せいかい数を きそう）
- *   ・1〜9のだん全部からランダム出題
+ * 8.5 九九タイムアタック（81もん ぜんぶとくまでの タイムを きそう）
+ *   ・九九81もん（1〜9×1〜9）を全部、ランダムな順で1回ずつ出題。全部とけるまでのタイムを競う
  *   ・まちがえたら、せいかいするまで次へ進めない（時間は進み続ける）
  *   ・桁数がそろった時点で自動判定（けってい ボタンなし）
  *   ・ベスト記録は この端末に保存
  * ============================================================================
  */
-const KUKU_TIME_SEC = 180; // 3ぷん
-const KUKU_BEST_KEY = STORAGE_KEY + '_kuku_best';
+const KUKU_BEST_KEY = STORAGE_KEY + '_kuku_best_time'; // 最短タイム（ミリ秒）
 
-let kuku = { running: false, endAt: 0, timerId: null, score: 0, miss: 0, a: 1, b: 1, buffer: '' };
+let kuku = { running: false, startAt: 0, timerId: null, score: 0, miss: 0, a: 1, b: 1, buffer: '', pool: [] };
 
 function getKukuBest() {
     try { return parseInt(localStorage.getItem(KUKU_BEST_KEY), 10) || 0; } catch (e) { return 0; }
 }
-function setKukuBest(n) {
-    try { localStorage.setItem(KUKU_BEST_KEY, String(n)); } catch (e) {}
+function setKukuBest(ms) {
+    try { localStorage.setItem(KUKU_BEST_KEY, String(ms)); } catch (e) {}
+}
+function fmtKukuTime(ms) {
+    const sec = ms / 1000;
+    if (sec < 60) return sec.toFixed(1) + 'びょう';
+    const m = Math.floor(sec / 60);
+    return m + 'ぷん' + (sec - m * 60).toFixed(1) + 'びょう';
 }
 
 function kukuShow(which) {
@@ -2167,10 +2172,10 @@ function stopKukuTimer() {
 function openKuku() {
     stopKukuTimer();
     document.getElementById('kuku-ready-moffun').innerHTML = getMoffunSVG(false, 'normal');
-    document.getElementById('kuku-limit-label').textContent = (KUKU_TIME_SEC % 60 === 0 ? (KUKU_TIME_SEC / 60) + 'ぷん' : KUKU_TIME_SEC + 'びょう');
-    document.getElementById('kuku-best-ready').textContent = getKukuBest();
-    document.getElementById('kuku-time-text').textContent = KUKU_TIME_SEC.toFixed(1) + 'びょう';
-    document.getElementById('kuku-time-bar').style.width = '100%';
+    const bt = getKukuBest();
+    document.getElementById('kuku-best-ready').textContent = bt ? fmtKukuTime(bt) : 'きろくなし';
+    document.getElementById('kuku-time-text').textContent = '0.0びょう';
+    document.getElementById('kuku-time-bar').style.width = '0%';
     kukuShow('ready');
     switchScreen('screen-kuku');
 }
@@ -2181,14 +2186,21 @@ function quitKuku() {
 }
 
 function kukuNextQuestion() {
-    let a, b;
-    do {
-        a = Math.floor(Math.random() * 9) + 1;
-        b = Math.floor(Math.random() * 9) + 1;
-    } while (a === kuku.a && b === kuku.b);
+    const q = kuku.pool.pop();
+    const a = q[0], b = q[1];
     kuku.a = a; kuku.b = b; kuku.buffer = '';
     document.getElementById('kuku-question').textContent = a + ' × ' + b;
     kukuRenderAnswer();
+}
+
+function kukuBuildPool() {
+    const pool = [];
+    for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) pool.push([a, b]);
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool;
 }
 
 function kukuRenderAnswer() {
@@ -2199,22 +2211,22 @@ function kukuRenderAnswer() {
 function startKuku() {
     stopKukuTimer();
     kuku.score = 0; kuku.miss = 0; kuku.a = 0; kuku.b = 0; kuku.buffer = '';
+    kuku.pool = kukuBuildPool();
     document.getElementById('kuku-score').textContent = '0';
     document.getElementById('kuku-miss').textContent = '0';
     kukuShow('play');
     switchScreen('screen-kuku');
     kukuNextQuestion();
     kuku.running = true;
-    kuku.endAt = Date.now() + KUKU_TIME_SEC * 1000;
+    kuku.startAt = Date.now();
     updateKukuTimer();
     kuku.timerId = setInterval(updateKukuTimer, 100);
 }
 
 function updateKukuTimer() {
-    const left = Math.max(0, kuku.endAt - Date.now());
-    document.getElementById('kuku-time-text').textContent = (left / 1000).toFixed(1) + 'びょう';
-    document.getElementById('kuku-time-bar').style.width = (left / (KUKU_TIME_SEC * 1000) * 100) + '%';
-    if (left <= 0) finishKuku();
+    const el = Date.now() - kuku.startAt;
+    document.getElementById('kuku-time-text').textContent = fmtKukuTime(el);
+    document.getElementById('kuku-time-bar').style.width = (kuku.score / 81 * 100) + '%';
 }
 
 function kukuKey(d) {
@@ -2228,6 +2240,8 @@ function kukuKey(d) {
         if (kuku.buffer === answer) {
             kuku.score++;
             document.getElementById('kuku-score').textContent = kuku.score;
+            document.getElementById('kuku-time-bar').style.width = (kuku.score / 81 * 100) + '%';
+            if (kuku.pool.length === 0) { finishKuku(); return; }
             kukuNextQuestion();
         } else {
             kuku.miss++;
@@ -2253,19 +2267,20 @@ function kukuBackspace() {
 }
 
 function finishKuku() {
+    const elapsed = Date.now() - kuku.startAt;
     stopKukuTimer();
     const best = getKukuBest();
-    const isNew = kuku.score > best;
-    if (isNew) setKukuBest(kuku.score);
+    const isNew = !best || elapsed < best;
+    if (isNew) setKukuBest(elapsed);
     document.getElementById('kuku-result-moffun').innerHTML = getMoffunSVG(false, 'happy');
-    document.getElementById('kuku-result-score').textContent = kuku.score;
+    document.getElementById('kuku-result-score').textContent = fmtKukuTime(elapsed);
     document.getElementById('kuku-result-miss').textContent = kuku.miss;
-    document.getElementById('kuku-result-best').textContent = Math.max(best, kuku.score);
-    document.getElementById('kuku-result-badge').classList.toggle('hidden', !isNew || kuku.score === 0);
-    document.getElementById('kuku-time-text').textContent = '0.0びょう';
-    document.getElementById('kuku-time-bar').style.width = '0%';
+    document.getElementById('kuku-result-best').textContent = fmtKukuTime(isNew ? elapsed : best);
+    document.getElementById('kuku-result-badge').classList.toggle('hidden', !isNew);
+    document.getElementById('kuku-time-text').textContent = fmtKukuTime(elapsed);
+    document.getElementById('kuku-time-bar').style.width = '100%';
     kukuShow('result');
-    if (isNew && kuku.score > 0) launchConfetti();
+    if (isNew) launchConfetti();
 }
 
 // パソコンのキーボードでも あそべる
