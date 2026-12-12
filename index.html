@@ -162,27 +162,27 @@
 
         <!-- ==================== 2. クイズプレイ画面 ==================== -->
         <div id="screen-quiz" class="hidden flex-1 h-full flex flex-col justify-between gap-2 overflow-hidden">
-            <!-- 上部ステータス＆タイマーバー -->
-            <header class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200 space-y-1.5 shrink-0">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1.5">
-                        <span id="quiz-round-badge" class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-black bg-sky-100 text-sky-800">
-                            だい 1 / 20 もん
-                        </span>
-                        <span id="quiz-type-badge" class="px-2 py-0.5 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-600">
-                            テンキー入力
-                        </span>
+            <!-- 上部ステータス＆タイマーバー（漢字アプリと共通デザイン） -->
+            <header class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-2 shrink-0">
+                <div class="flex justify-between items-center text-xs font-bold gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <button onclick="confirmQuitQuiz()" class="px-2.5 py-1 bg-white text-slate-500 border border-slate-200 font-bold rounded-lg shadow-sm active:scale-95 transition shrink-0" title="ホームにもどる">🏠</button>
+                        <span id="quiz-type-badge" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-700 truncate">テンキー</span>
+                        <span id="quiz-revenge-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 text-white animate-bounce whitespace-nowrap">🔥 リベンジタイム！</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span id="timer-text" class="text-base sm:text-lg font-black tabular-nums text-sky-600">15びょう</span>
-                        <button onclick="confirmQuitQuiz()" class="text-xs font-bold text-slate-400 hover:text-slate-600 px-2 py-0.5 rounded-lg border border-slate-200">
-                            やめる
-                        </button>
+                    <div class="flex items-center gap-1 text-slate-700 font-extrabold text-sm shrink-0">
+                        <span>⏱️</span>
+                        <span>のこり</span>
+                        <span id="timer-text" class="text-base text-rose-600 font-mono">15びょう</span>
                     </div>
                 </div>
                 <!-- カウントダウンバー -->
-                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div id="timer-bar" class="h-full bg-sky-500 transition-all duration-100 ease-linear" style="width: 100%;"></div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="timer-bar" class="bg-emerald-500 h-full transition-all duration-200" style="width: 100%;"></div>
+                </div>
+                <div class="flex justify-between text-xs text-slate-400 font-bold">
+                    <span id="quiz-round-badge">1 / 20 もんめ</span>
+                    <span id="quiz-time-guide">せいげんじかん：15びょう</span>
                 </div>
             </header>
 
@@ -272,16 +272,19 @@
 
         <!-- ==================== 6. 九九タイムアタック画面 ==================== -->
         <div id="screen-kuku" class="hidden flex-1 h-full flex flex-col justify-between gap-2 overflow-hidden">
-            <header class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200 space-y-1.5 shrink-0">
-                <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-100 text-emerald-800">⏱️ 九九タイムアタック</span>
-                    <div class="flex items-center gap-2">
-                        <span id="kuku-time-text" class="text-base sm:text-lg font-black tabular-nums text-emerald-600">180.0びょう</span>
-                        <button onclick="quitKuku()" class="text-xs font-bold text-slate-400 hover:text-slate-600 px-2 py-0.5 rounded-lg border border-slate-200">やめる</button>
+            <header class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-2 shrink-0">
+                <div class="flex justify-between items-center text-xs font-bold gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <button onclick="quitKuku()" class="px-2.5 py-1 bg-white text-slate-500 border border-slate-200 font-bold rounded-lg shadow-sm active:scale-95 transition shrink-0" title="ホームにもどる">🏠</button>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 truncate">⏱️ 九九タイムアタック</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-slate-700 font-extrabold text-sm shrink-0">
+                        <span>のこり</span>
+                        <span id="kuku-time-text" class="text-base text-emerald-600 font-mono">180.0びょう</span>
                     </div>
                 </div>
-                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div id="kuku-time-bar" class="h-full bg-emerald-500" style="width: 100%;"></div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="kuku-time-bar" class="bg-emerald-500 h-full" style="width: 100%;"></div>
                 </div>
             </header>
 
@@ -359,7 +362,7 @@
                 <section class="space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h4 class="font-black text-slate-700 text-base">📚 出題する単元の選択・削除</h4>
-                        <span class="text-xs text-slate-500">「対策」ONで直前モード優先</span>
+                        <span class="text-xs text-slate-500">テスト対策用をONで本気モード</span>
                     </div>
                     <div id="settings-unit-list" class="space-y-2">
                         <!-- JSで動的描画 -->
@@ -382,7 +385,7 @@
                     <div class="flex items-center gap-2">
                         <label class="flex items-center gap-2 text-xs font-bold text-rose-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 cursor-pointer">
                             <input id="input-unit-testprep" type="checkbox" checked class="w-4 h-4 accent-rose-600">
-                            テスト直前対策プリントとして登録
+                            これは「テスト対策プリント」です（特別演出ON）
                         </label>
                         <button onclick="addUnitFromJSON()" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 text-white font-black hover:bg-sky-700 transition">
                             単元を追加する
@@ -415,6 +418,15 @@
 
     <!-- カスタム通知トースト（alert()の代わり） -->
     <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-center max-w-xs"></div>
+
+    <!-- ホームにもどる確認モーダル（漢字アプリと共通） -->
+    <div id="quit-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-5 text-center space-y-4 shadow-2xl">
+            <p class="text-base font-extrabold text-slate-700 leading-relaxed">ホームに もどる？<br><span class="text-sm text-slate-500">とちゅうで やめると、つぎは さいしょからだよ。</span></p>
+            <button onclick="closeQuitConfirm()" class="w-full py-3 bg-sky-500 text-white font-extrabold text-lg rounded-2xl active:scale-95 transition">つづける</button>
+            <button onclick="confirmQuit()" class="w-full py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl active:scale-95 transition">ホームに もどる</button>
+        </div>
+    </div>
 
     <!-- 確認ダイアログモーダル（confirm()の代わり） -->
     <div id="modal-confirm" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
@@ -1354,7 +1366,7 @@ function loadState() {
                 // 初期単元の自動同期：
                 //  ・端末にない初期単元は追加する
                 //  ・端末にある初期単元は、タイトルと問題をコード内の最新版で上書きする
-                //    （ON/OFFとテスト対策フラグは、端末側の設定を残す）
+                //    （テスト対策用かどうかは単元データ側で決める。ON/OFFは端末側の設定を残す）
                 //  ・設定画面で自分で追加した単元（初期単元にないid）は、いじらない
                 DEFAULT_UNITS.forEach(defUnit => {
                     const idx = appState.units.findIndex(u => u.id === defUnit.id);
@@ -1363,6 +1375,7 @@ function loadState() {
                     } else {
                         const cur = appState.units[idx];
                         cur.title = defUnit.title;
+                        cur.isTestPrep = !!defUnit.isTestPrep;
                         cur.questions = JSON.parse(JSON.stringify(defUnit.questions));
                     }
                 });
@@ -1429,7 +1442,7 @@ function getNigateIds() {
  * 5. ホーム画面＆テーマ切り替え
  * ============================================================================
  */
-// 演出（赤く燃えるテスト直前仕様）は、出題範囲に「🔥対策」単元がONで含まれるときだけ自動で入る
+// 演出（赤く燃えるテスト直前仕様）は、「テスト対策用」の単元がONのときだけ自動で入る
 function updateSeriousMode() {
     appState.isSeriousMode = appState.units.some(u => u.enabled && u.isTestPrep);
 }
@@ -1625,13 +1638,15 @@ function updateTimerUI() {
     textEl.textContent = `${ceilSec}びょう`;
     barEl.style.width = `${pct}%`;
 
-    if (ceilSec <= 5) {
-        textEl.className = "text-base sm:text-lg font-black tabular-nums text-rose-600 animate-pulse whitespace-nowrap";
-        barEl.className = "h-full bg-rose-500 transition-all duration-100 ease-linear";
+    if (pct <= 25) {
+        barEl.className = 'bg-rose-500 h-full transition-all duration-200';
+        textEl.className = 'text-base text-rose-600 font-mono animate-pulse';
+    } else if (pct <= 50) {
+        barEl.className = 'bg-amber-400 h-full transition-all duration-200';
+        textEl.className = 'text-base text-amber-600 font-mono';
     } else {
-        const isSerious = appState.isSeriousMode;
-        textEl.className = `text-base sm:text-lg font-black tabular-nums ${isSerious ? 'text-rose-600' : 'text-sky-600'} whitespace-nowrap`;
-        barEl.className = `h-full ${isSerious ? 'bg-rose-500' : 'bg-sky-500'} transition-all duration-100 ease-linear`;
+        barEl.className = 'bg-emerald-500 h-full transition-all duration-200';
+        textEl.className = 'text-base text-slate-700 font-mono';
     }
 }
 
@@ -1759,28 +1774,20 @@ function renderCurrentQuestion() {
     const currentNum = session.currentIndex + 1;
     const isSerious = appState.isSeriousMode;
 
-    // ヘッダーバッジ更新
-    const roundBadge = document.getElementById('quiz-round-badge');
-    if (session.isRevengeRound) {
-        roundBadge.className = "px-2.5 py-0.5 rounded-xl text-xs font-black bg-amber-100 text-amber-800 whitespace-nowrap";
-        roundBadge.textContent = `🔥 リベンジ ${currentNum}/${total}`;
-    } else {
-        roundBadge.className = isSerious
-            ? "px-2.5 py-0.5 rounded-xl text-xs font-black bg-rose-100 text-rose-800 whitespace-nowrap"
-            : "px-2.5 py-0.5 rounded-xl text-xs font-black bg-sky-100 text-sky-800 whitespace-nowrap";
-        roundBadge.textContent = `だい ${currentNum}/${total} もん`;
-    }
+    // ヘッダーバッジ更新（漢字アプリと同じ体裁）
+    document.getElementById('quiz-round-badge').textContent = `${currentNum} / ${total} もんめ`;
+    document.getElementById('quiz-revenge-badge').classList.toggle('hidden', !session.isRevengeRound);
 
     const typeBadge = document.getElementById('quiz-type-badge');
     if (q.type === 'calc') {
         typeBadge.textContent = "⌨️ テンキー";
-        typeBadge.className = "px-2 py-0.5 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 whitespace-nowrap";
+        typeBadge.className = "px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 truncate";
     } else if (q.type === 'hissan') {
         typeBadge.textContent = "✏️ ひっ算";
-        typeBadge.className = "px-2 py-0.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 whitespace-nowrap";
+        typeBadge.className = "px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 truncate";
     } else {
         typeBadge.textContent = "📖 文章題";
-        typeBadge.className = "px-2 py-0.5 rounded-xl text-[11px] font-bold bg-purple-50 text-purple-700 whitespace-nowrap";
+        typeBadge.className = "px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 truncate";
     }
 
     document.getElementById('q-unit-label').textContent = q.unitTitle || "";
@@ -1847,7 +1854,9 @@ function renderCurrentQuestion() {
         renderSelfCheckRevealButton();
     }
 
-    startQuestionTimer(q.timeLimit || (q.type === 'calc' ? 15 : q.type === 'hissan' ? 40 : 50));
+    const limitSec = q.timeLimit || (q.type === 'calc' ? 15 : q.type === 'hissan' ? 40 : 50);
+    document.getElementById('quiz-time-guide').textContent = `せいげんじかん：${limitSec}びょう`;
+    startQuestionTimer(limitSec);
 }
 
 // テンキーUI描画（スマホ1画面に収まるコンパクト高さ）
@@ -2065,14 +2074,18 @@ function nextQuestion() {
 
 function confirmQuitQuiz() {
     pauseQuestionTimer();
-    showConfirmDialog("とちゅうで やめて トップにもどりますか？", () => {
-        goHome();
-    });
-    // キャンセルされたらタイマー再開
-    document.getElementById('confirm-btn-cancel').onclick = () => {
-        document.getElementById('modal-confirm').classList.add('hidden');
-        if (!session.isAnswered) session.isPaused = false;
-    };
+    document.getElementById('quit-modal').classList.remove('hidden');
+}
+
+function closeQuitConfirm() {
+    document.getElementById('quit-modal').classList.add('hidden');
+    // 「つづける」：タイマー再開
+    if (!session.isAnswered) session.isPaused = false;
+}
+
+function confirmQuit() {
+    document.getElementById('quit-modal').classList.add('hidden');
+    goHome();
 }
 
 /**
@@ -2285,35 +2298,36 @@ function renderSettingsUnitList() {
 
     appState.units.forEach((unit, idx) => {
         const row = document.createElement('div');
-        row.className = "flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200";
+        row.className = `flex items-center justify-between p-3 rounded-xl border transition ${
+            unit.enabled
+                ? (unit.isTestPrep ? 'bg-red-50 border-red-400' : 'bg-sky-50 border-sky-400')
+                : 'bg-slate-50 border-slate-200'
+        }`;
         row.innerHTML = `
-            <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
-                <input type="checkbox" ${unit.enabled ? 'checked' : ''} onchange="toggleUnitEnabled(${idx})" class="w-5 h-5 accent-sky-600 shrink-0">
-                <div class="truncate">
-                    <p class="font-black text-slate-800 truncate">${unit.title}</p>
-                    <p class="text-xs text-slate-500">${unit.questions.length}問収録</p>
+            <label class="flex items-center gap-2.5 pr-2 flex-1 cursor-pointer min-w-0">
+                <input type="checkbox" ${unit.enabled ? 'checked' : ''} onchange="toggleUnitEnabled(${idx})" class="w-5 h-5 rounded text-sky-600 shrink-0">
+                <div class="min-w-0">
+                    <div class="font-bold text-xs text-slate-800">${unit.title}</div>
+                    <div class="text-[11px] text-slate-500">${unit.questions.length}問収録 ${unit.isTestPrep ? '・<span class="text-red-600 font-bold">テスト対策用</span>' : ''}</div>
                 </div>
             </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="toggleUnitTestPrep(${idx})" class="px-2.5 py-1.5 rounded-xl text-xs font-black border transition ${unit.isTestPrep ? 'bg-rose-100 text-rose-700 border-rose-300' : 'bg-white text-slate-400 border-slate-200'}">
-                    🔥対策
-                </button>
-                <button onclick="deleteUnit(${idx})" aria-label="削除" class="p-2 rounded-xl bg-white text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition">
-                    🗑️
-                </button>
-            </div>
+            <button onclick="deleteUnit(${idx})" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition shrink-0" title="この単元を削除">
+                🗑️
+            </button>
         `;
         container.appendChild(row);
     });
 }
 
 function toggleUnitEnabled(idx) {
-    appState.units[idx].enabled = !appState.units[idx].enabled;
-    saveState();
-}
+    const target = appState.units[idx];
+    target.enabled = !target.enabled;
 
-function toggleUnitTestPrep(idx) {
-    appState.units[idx].isTestPrep = !appState.units[idx].isTestPrep;
+    // テスト対策用の単元をONにしたら、ほかの単元はOFFにして本気モードへ（漢字アプリと同じ）
+    if (target.enabled && target.isTestPrep) {
+        appState.units.forEach((u, i) => { if (i !== idx) u.enabled = false; });
+        showToast('🔥 テスト対策・本気モードに切り替わりました！');
+    }
     saveState();
     renderSettingsUnitList();
 }
