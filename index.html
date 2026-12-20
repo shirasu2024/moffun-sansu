@@ -180,9 +180,10 @@
                 <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                     <div id="timer-bar" class="bg-emerald-500 h-full transition-all duration-200" style="width: 100%;"></div>
                 </div>
-                <div class="flex justify-between text-xs text-slate-400 font-bold">
-                    <span id="quiz-round-badge">1 / 20 もんめ</span>
-                    <span id="quiz-time-guide">せいげんじかん：15びょう</span>
+                <div class="flex justify-between items-center gap-1 min-h-[26px] text-xs text-slate-400 font-bold">
+                    <span id="quiz-round-badge" class="whitespace-nowrap">1 / 20 もんめ</span>
+                    <button id="undo-assess-btn" onclick="undoLastAssessment()" class="hidden px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 font-black active:scale-95 transition whitespace-nowrap">↩ 前の判定をなおす</button>
+                    <span id="quiz-time-guide" class="whitespace-nowrap">せいげんじかん：15びょう</span>
                 </div>
             </header>
 
@@ -3131,26 +3132,9 @@ function showFeedbackUI(q, isCorrect, isTimeout) {
                         ⭕ できた！<span class="block text-[11px] font-bold">（ばっちり！）</span>
                     </button>
                 </div>
-                <button onclick="undoReveal()" class="mt-1.5 w-full py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 bg-slate-100 border border-slate-300 active:scale-95 transition">
-                    ↩ もどる（まちがえて 答えを 見ちゃった）
-                </button>
             `;
         }
     }
-}
-
-// 「こたえを見る」を まちがえて おしたときに、答えを見る前に もどす（タイマーも つづきから再開）
-function undoReveal() {
-    if (!session.isAnswered) return;
-    const q = session.queue[session.currentIndex];
-    session.isAnswered = false;
-    if (q.type === 'hissan') {
-        const slot = document.getElementById('hissan-answer-slot');
-        if (slot) slot.textContent = '？';
-    }
-    document.getElementById('q-feedback-area').classList.add('hidden');
-    renderSelfCheckRevealButton();
-    session.isPaused = false;
 }
 
 function handleSelfAssessment(isSuccess) {
@@ -3186,20 +3170,22 @@ function undoLastAssessment() {
 
 function clearUndoLinks() {
     document.querySelectorAll('.undo-assess-link').forEach(el => el.remove());
+    const hb = document.getElementById('undo-assess-btn');
+    if (hb) hb.classList.add('hidden');
 }
 function makeUndoLink() {
     const b = document.createElement('button');
-    b.className = 'undo-assess-link mt-2 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 bg-slate-100 border border-slate-300 active:scale-95 transition';
-    b.textContent = '↩ ひとつ前の 「できた／まだ」を なおす';
+    b.className = 'undo-assess-link mt-3 px-4 py-2.5 rounded-2xl font-black text-sm bg-amber-100 text-amber-800 border-2 border-amber-300 active:scale-95 transition';
+    b.textContent = '↩ 最後の「できた／まだ」をなおす';
     b.onclick = undoLastAssessment;
     return b;
 }
-// つぎの問題の画面に、ひとつ前の判定を なおすボタンを出す
+// つぎの問題の画面の上（ヘッダー）に、ひとつ前の判定を なおすボタンを出す
 function renderUndoAssessLink() {
     clearUndoLinks();
     const la = session.lastAssess;
     if (!la || la.index !== session.currentIndex - 1) return;
-    document.getElementById('q-content-area').appendChild(makeUndoLink());
+    document.getElementById('undo-assess-btn').classList.remove('hidden');
 }
 // 最後の問題のあと（リベンジ・クリア画面）にも出す
 function addUndoToScreen(screenId) {
