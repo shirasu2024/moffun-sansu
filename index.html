@@ -2566,6 +2566,8 @@ function switchScreen(screenId) {
 }
 
 function goHome() {
+    session.lastAssess = null;
+    clearUndoLinks();
     stopQuestionTimer();
     stopKukuTimer();
     renderHome();
@@ -2647,6 +2649,8 @@ function buildShuffledQuestionPool(maxCount = 20) {
  * ============================================================================
  */
 function startSession(isRevenge = false) {
+    session.lastAssess = null;
+    clearUndoLinks();
     if (isRevenge) {
         if (session.revengeQueue.length === 0) {
             showClearScreen();
@@ -2931,6 +2935,7 @@ function renderCurrentQuestion() {
     const limitSec = q.timeLimit || (q.type === 'calc' ? 15 : q.type === 'hissan' ? 40 : 50);
     document.getElementById('quiz-time-guide').textContent = `せいげんじかん：${limitSec}びょう`;
     startQuestionTimer(limitSec);
+    renderUndoAssessLink();
 }
 
 // テンキーUI描画（スマホ1画面に収まるコンパクト高さ）
@@ -3150,8 +3155,58 @@ function undoReveal() {
 
 function handleSelfAssessment(isSuccess) {
     const q = session.queue[session.currentIndex];
+    // 「できた／まだ」を おしまちがえたとき用に、おす前の状態を とっておく
+    session.lastAssess = {
+        index: session.currentIndex,
+        prevMistake: appState.mistakeCounts[q.id],
+        prevStreak: appState.correctStreak[q.id],
+        revengeLen: session.revengeQueue.length,
+        qid: q.id
+    };
     recordResult(q, isSuccess);
     nextQuestion();
+}
+
+// ひとつ前の「できた／まだ」を とりけして、その問題の答え画面にもどる
+function undoLastAssessment() {
+    const la = session.lastAssess;
+    if (!la) return;
+    session.lastAssess = null;
+    if (la.prevMistake === undefined) delete appState.mistakeCounts[la.qid]; else appState.mistakeCounts[la.qid] = la.prevMistake;
+    if (la.prevStreak === undefined) delete appState.correctStreak[la.qid]; else appState.correctStreak[la.qid] = la.prevStreak;
+    session.revengeQueue.length = la.revengeLen;
+    saveState();
+    stopQuestionTimer();
+    session.currentIndex = la.index;
+    switchScreen('screen-quiz');
+    renderCurrentQuestion();
+    revealSelfCheckAnswer(); // 答えを出した状態（タイマー停止）にもどす
+    showToast('↩ もどしました。もういちど えらんでね！');
+}
+
+function clearUndoLinks() {
+    document.querySelectorAll('.undo-assess-link').forEach(el => el.remove());
+}
+function makeUndoLink() {
+    const b = document.createElement('button');
+    b.className = 'undo-assess-link mt-2 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 bg-slate-100 border border-slate-300 active:scale-95 transition';
+    b.textContent = '↩ ひとつ前の 「できた／まだ」を なおす';
+    b.onclick = undoLastAssessment;
+    return b;
+}
+// つぎの問題の画面に、ひとつ前の判定を なおすボタンを出す
+function renderUndoAssessLink() {
+    clearUndoLinks();
+    const la = session.lastAssess;
+    if (!la || la.index !== session.currentIndex - 1) return;
+    document.getElementById('q-content-area').appendChild(makeUndoLink());
+}
+// 最後の問題のあと（リベンジ・クリア画面）にも出す
+function addUndoToScreen(screenId) {
+    clearUndoLinks();
+    const la = session.lastAssess;
+    if (!la || la.index !== session.queue.length - 1) return;
+    document.getElementById(screenId).appendChild(makeUndoLink());
 }
 
 function nextQuestion() {
@@ -3195,6 +3250,7 @@ function finishRound() {
             きょうのうちに ぜんぶ せいかいして 完全クリアしよう！
         `;
         switchScreen('screen-revenge');
+        addUndoToScreen('screen-revenge');
     } else {
         // リベンジリストが空＝完全クリア！
         showClearScreen();
@@ -3204,6 +3260,7 @@ function finishRound() {
 function showClearScreen() {
     document.getElementById('clear-moffun').innerHTML = getMoffunSVG(appState.isSeriousMode, 'happy');
     switchScreen('screen-clear');
+    addUndoToScreen('screen-clear');
     launchConfetti();
 }
 
