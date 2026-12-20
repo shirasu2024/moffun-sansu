@@ -3126,9 +3126,26 @@ function showFeedbackUI(q, isCorrect, isTimeout) {
                         ⭕ できた！<span class="block text-[11px] font-bold">（ばっちり！）</span>
                     </button>
                 </div>
+                <button onclick="undoReveal()" class="mt-1.5 w-full py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 bg-slate-100 border border-slate-300 active:scale-95 transition">
+                    ↩ もどる（まちがえて 答えを 見ちゃった）
+                </button>
             `;
         }
     }
+}
+
+// 「こたえを見る」を まちがえて おしたときに、答えを見る前に もどす（タイマーも つづきから再開）
+function undoReveal() {
+    if (!session.isAnswered) return;
+    const q = session.queue[session.currentIndex];
+    session.isAnswered = false;
+    if (q.type === 'hissan') {
+        const slot = document.getElementById('hissan-answer-slot');
+        if (slot) slot.textContent = '？';
+    }
+    document.getElementById('q-feedback-area').classList.add('hidden');
+    renderSelfCheckRevealButton();
+    session.isPaused = false;
 }
 
 function handleSelfAssessment(isSuccess) {
